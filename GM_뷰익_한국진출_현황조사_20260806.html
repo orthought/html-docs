@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GM 뷰익 한국 시장 진출 현황 — 절차·인증 대조 보고서</title>
+<style>
+/* ── tokens ─────────────────────────────────────────────── */
+:root{
+  --bg:#eef0f2;          /* filing-paper grey, biased cool */
+  --card:#ffffff;
+  --card-sub:#f6f8f9;
+  --text:#141a1f;
+  --muted:#5d6a74;
+  --faint:#8896a1;
+  --line:#dbe1e6;
+  --line-hard:#c3ccd4;
+  --accent:#1c4f6b;      /* harbor blue */
+  --accent-soft:#e3edf3;
+  --accent-ink:#123c52;
+  --ok:#2f6b4f;      --ok-soft:#e2efe8;
+  --block:#b3402c;   --block-soft:#f8e6e2;
+  --unk:#8a6d1f;     --unk-soft:#f6eeda;
+  --shadow:0 1px 2px rgba(20,26,31,.06), 0 8px 24px rgba(20,26,31,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101519; --card:#171d22; --card-sub:#1d242a;
+    --text:#e4e9ed; --muted:#9dabb5; --faint:#75838d;
+    --line:#283138; --line-hard:#3a454e;
+    --accent:#6fb3d6; --accent-soft:#152e3d; --accent-ink:#a8d3e8;
+    --ok:#63b58c;    --ok-soft:#14291f;
+    --block:#e08872; --block-soft:#331a15;
+    --unk:#d3b063;   --unk-soft:#2c2413;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101519; --card:#171d22; --card-sub:#1d242a;
+  --text:#e4e9ed; --muted:#9dabb5; --faint:#75838d;
+  --line:#283138; --line-hard:#3a454e;
+  --accent:#6fb3d6; --accent-soft:#152e3d; --accent-ink:#a8d3e8;
+  --ok:#63b58c;    --ok-soft:#14291f;
+  --block:#e08872; --block-soft:#331a15;
+  --unk:#d3b063;   --unk-soft:#2c2413;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.28);
+}
+:root[data-theme="light"]{
+  --bg:#eef0f2; --card:#ffffff; --card-sub:#f6f8f9;
+  --text:#141a1f; --muted:#5d6a74; --faint:#8896a1;
+  --line:#dbe1e6; --line-hard:#c3ccd4;
+  --accent:#1c4f6b; --accent-soft:#e3edf3; --accent-ink:#123c52;
+  --ok:#2f6b4f;    --ok-soft:#e2efe8;
+  --block:#b3402c; --block-soft:#f8e6e2;
+  --unk:#8a6d1f;   --unk-soft:#f6eeda;
+  --shadow:0 1px 2px rgba(20,26,31,.06), 0 8px 24px rgba(20,26,31,.05);
+}
+
+/* ── base ───────────────────────────────────────────────── */
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; padding:36px 16px 72px;
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:16px; line-height:1.72; word-break:keep-all;
+}
+.wrap{ max-width:1000px; margin:0 auto; display:flex; flex-direction:column; gap:26px; }
+
+h1,h2,h3{ letter-spacing:-.02em; text-wrap:balance; margin:0; line-height:1.35; }
+h1{ font-size:29px; font-weight:800; }
+h2{ font-size:21px; font-weight:750; }
+h3{ font-size:16.5px; font-weight:700; }
+p{ margin:0; }
+a{ color:var(--accent-ink); text-underline-offset:3px; }
+a:focus-visible,summary:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+strong{ font-weight:700; }
+.mono{ font-family:var(--mono); font-size:.92em; font-variant-numeric:tabular-nums; }
+
+/* ── header ─────────────────────────────────────────────── */
+header.doc{
+  background:var(--card); border:1px solid var(--line); border-radius:4px;
+  border-top:4px solid var(--accent);
+  padding:28px 30px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:14px;
+}
+.eyebrow{
+  font-family:var(--mono); font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--faint); margin:0;
+}
+.subtitle{ color:var(--muted); font-size:15px; max-width:66ch; }
+.stampline{
+  display:flex; flex-wrap:wrap; gap:8px 18px; padding-top:12px;
+  border-top:1px solid var(--line); font-family:var(--mono); font-size:12px; color:var(--muted);
+}
+.stampline b{ color:var(--text); font-weight:600; }
+
+/* ── generic block ──────────────────────────────────────── */
+section{
+  background:var(--card); border:1px solid var(--line); border-radius:4px;
+  padding:26px 30px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:16px;
+}
+.sechead{ display:flex; flex-direction:column; gap:5px; }
+.sechead .eyebrow{ color:var(--accent); }
+
+/* ── status tiles ───────────────────────────────────────── */
+.tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.tile{
+  border:1px solid var(--line); border-radius:3px; padding:14px 15px;
+  background:var(--card-sub); display:flex; flex-direction:column; gap:2px;
+  border-left:3px solid var(--line-hard);
+}
+.tile .n{ font-family:var(--mono); font-size:27px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+.tile .lab{ font-size:12.5px; color:var(--muted); line-height:1.45; }
+.tile.ok{ border-left-color:var(--ok); }      .tile.ok .n{ color:var(--ok); }
+.tile.block{ border-left-color:var(--block); } .tile.block .n{ color:var(--block); }
+.tile.unk{ border-left-color:var(--unk); }     .tile.unk .n{ color:var(--unk); }
+.tile.neut{ border-left-color:var(--accent); } .tile.neut .n{ color:var(--accent-ink); }
+
+/* ── chips ──────────────────────────────────────────────── */
+.chip{
+  display:inline-block; font-size:11.5px; font-weight:650; line-height:1.5;
+  padding:1px 8px; border-radius:2px; white-space:nowrap;
+  border:1px solid transparent;
+}
+.c-ok{ background:var(--ok-soft); color:var(--ok); border-color:var(--ok); }
+.c-block{ background:var(--block-soft); color:var(--block); border-color:var(--block); }
+.c-unk{ background:var(--unk-soft); color:var(--unk); border-color:var(--unk); }
+.c-neut{ background:var(--accent-soft); color:var(--accent-ink); border-color:var(--accent); }
+
+/* ── step list ──────────────────────────────────────────── */
+.phase{ display:flex; flex-direction:column; gap:9px; }
+.phase-title{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); padding-bottom:6px; border-bottom:1px solid var(--line);
+}
+.step{
+  display:grid; grid-template-columns:34px 1fr auto; gap:0 14px; align-items:start;
+  padding:12px 0; border-bottom:1px dotted var(--line);
+}
+.step:last-child{ border-bottom:none; }
+.step .num{
+  font-family:var(--mono); font-size:13px; font-weight:700;
+  width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  background:var(--card-sub); border:1px solid var(--line-hard); color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.step.is-block .num{ background:var(--block-soft); border-color:var(--block); color:var(--block); }
+.step.is-ok .num{ background:var(--ok-soft); border-color:var(--ok); color:var(--ok); }
+.step .body{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.step .body b{ font-size:15.5px; }
+.step .meta{ font-size:13px; color:var(--muted); }
+.step .meta .org{ color:var(--text); font-weight:600; }
+.step .law{ font-family:var(--mono); font-size:11.5px; color:var(--faint); }
+.step .stat{ padding-top:2px; }
+
+/* ── tables ─────────────────────────────────────────────── */
+.tablewrap{
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  border:1px solid var(--line); border-radius:3px; background:var(--card);
+}
+table{ border-collapse:collapse; width:100%; font-size:14px; }
+table.big{ min-width:800px; }
+th,td{ padding:9px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th{
+  background:var(--card-sub); font-size:12px; font-weight:700; color:var(--muted);
+  letter-spacing:.02em; white-space:nowrap; border-bottom:1px solid var(--line-hard);
+}
+tbody tr:last-child td{ border-bottom:none; }
+td.num,th.num{ font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+tr.hl td{ background:var(--accent-soft); }
+.scrollhint{ font-size:12px; color:var(--faint); margin:0; }
+
+/* ── callouts ───────────────────────────────────────────── */
+.note,.warnbox,.dangerbox{
+  border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:14px 18px; border-radius:0 3px 3px 0; font-size:14.5px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.warnbox{ border-left-color:var(--unk); background:var(--unk-soft); }
+.dangerbox{ border-left-color:var(--block); background:var(--block-soft); }
+.note b,.warnbox b,.dangerbox b{ display:block; font-size:13px; letter-spacing:.02em; }
+
+/* ── timeline (Acadia precedent) ────────────────────────── */
+.tl{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:0; }
+.tl .node{
+  border:1px solid var(--line-hard); background:var(--card-sub);
+  border-radius:3px; padding:14px 16px; display:flex; flex-direction:column; gap:2px;
+}
+.tl .node .d{ font-family:var(--mono); font-size:17px; font-weight:700; color:var(--accent-ink); }
+.tl .node .t{ font-size:13px; color:var(--muted); }
+.tl .gap{
+  padding:0 14px; text-align:center; font-family:var(--mono);
+  font-size:13px; font-weight:700; color:var(--block); white-space:nowrap;
+}
+.tl .gap span{ display:block; font-size:20px; color:var(--line-hard); line-height:1; }
+
+/* ── source rows / grid ─────────────────────────────────── */
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.card{
+  border:1px solid var(--line); border-radius:3px; padding:16px 18px;
+  background:var(--card-sub); display:flex; flex-direction:column; gap:7px;
+}
+.card h3{ font-size:15px; }
+ul.tight{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px; font-size:14.5px; }
+ul.tight li::marker{ color:var(--faint); }
+
+/* ── refs ───────────────────────────────────────────────── */
+sup.cite a{ font-family:var(--mono); font-size:10.5px; text-decoration:none;
+  padding:0 2px; color:var(--accent-ink); font-weight:700; }
+footer.refs{
+  background:transparent; border:none; box-shadow:none; padding:4px 6px 0;
+  font-size:13px; color:var(--muted);
+}
+footer.refs ol{ margin:8px 0 0; padding-left:22px; display:flex; flex-direction:column; gap:6px; }
+footer.refs li{ line-height:1.6; }
+footer.refs a{ word-break:break-all; }
+.disclaim{
+  margin-top:16px; padding-top:14px; border-top:1px solid var(--line);
+  font-size:12.5px; color:var(--faint); line-height:1.65;
+}
+
+/* ── responsive ─────────────────────────────────────────── */
+@media (max-width:820px){
+  .tiles{ grid-template-columns:1fr 1fr; }
+  .grid2{ grid-template-columns:1fr; }
+  .tl{ grid-template-columns:1fr; }
+  .tl .gap{ padding:8px 0; }
+  .tl .gap span{ transform:rotate(90deg); }
+  h1{ font-size:25px; }
+  header.doc,section{ padding:22px 20px; }
+}
+@media (max-width:600px){
+  body{ padding:20px 12px 52px; font-size:15.5px; }
+  h1{ font-size:22px; } h2{ font-size:19px; }
+  header.doc,section{ padding:18px 15px; }
+  .wrap{ gap:18px; }
+  .tiles{ grid-template-columns:1fr 1fr; gap:8px; }
+  .tile .n{ font-size:24px; }
+  table{ font-size:13px; }
+  th,td{ padding:8px 10px; }
+  .step{ grid-template-columns:28px 1fr; gap:0 11px; }
+  .step .stat{ grid-column:2; padding-top:5px; }
+  .step .num{ width:24px; height:24px; font-size:12px; }
+}
+
+@media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+
+@media print{
+  body{ background:#fff; padding:0; font-size:10.2pt; color:#000; }
+  .wrap{ gap:14px; max-width:none; }
+  header.doc,section{ box-shadow:none; border:1px solid #bbb; padding:14px 16px; break-inside:avoid; }
+  .tablewrap,.card,.tile,.step,.note,.warnbox,.dangerbox,.tl{ break-inside:avoid; }
+  table.big{ min-width:0; }
+  .scrollhint{ display:none; }
+  a{ color:#000; text-decoration:none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══ HEADER ══ -->
+<header class="doc">
+  <p class="eyebrow">Market entry status review</p>
+  <h1>GM 뷰익(Buick) 한국 시장 진출 현황</h1>
+  <p class="subtitle">국내 판매까지 거쳐야 하는 법정 절차를 단계별로 정리하고, 각 단계에 대해 GM 한국사업장이 실제로 무엇을 마쳤는지 대조했습니다. 뉴스 보도만이 아니라 <b>국립환경과학원 인증 DB(KENCIS)와 GM 한국사업장 공식 사이트를 직접 조회</b>해 교차검증했습니다.</p>
+  <div class="stampline">
+    <span>조사 기준일 <b>2026-08-06</b></span>
+    <span>1차 자료 조회 <b>KENCIS · gm-korea.co.kr</b></span>
+    <span>출발 자료 <b>지피코리아 2026-07-30 · Electrek 2026-08-05</b></span>
+  </div>
+</header>
+
+<!-- ══ 1. 요약 ══ -->
+<section>
+  <div class="sechead">
+    <p class="eyebrow">01 · 요약</p>
+    <h2>한 문장으로</h2>
+  </div>
+  <p>뷰익은 <strong>브랜드 도입 결정·판매망 확정·실차 국내 검증까지 끝낸 상태</strong>에서, <strong>판매 전 유일한 법정 사전 규제인 배출가스·소음 인증을 아직 통과하지 못했습니다.</strong> 2026년 8월 6일 현재 뷰익 명의 인증은 국내 제작차·수입 제작차를 통틀어 <span class="mono">0건</span>입니다.</p>
+
+  <div class="tiles">
+    <div class="tile ok">
+      <div class="n">4</div>
+      <div class="lab">완료 — 브랜드 발표·판매망·실차 검증·브랜드 커뮤니케이션</div>
+    </div>
+    <div class="tile block">
+      <div class="n">1</div>
+      <div class="lab">미통과 — 배출가스·소음 인증 (직접 조회로 확인된 병목)</div>
+    </div>
+    <div class="tile unk">
+      <div class="n">3</div>
+      <div class="lab">확인 불가 — 자기인증·제원통보·연비신고 (공개 DB 없음)</div>
+    </div>
+    <div class="tile neut">
+      <div class="n">2</div>
+      <div class="lab">미발표 — 출시 차종·가격, 사전계약</div>
+    </div>
+  </div>
+
+  <div class="dangerbox">
+    <b>연내 출시 가능 여부의 분기점</b>
+    <p>GMC 아카디아 실측 사례상 <b>배출가스·소음 신규인증일 + 약 5주 = 출시일</b>입니다. GM이 공언한 "2026년 하반기 뷰익 브랜드 + 신차 1종"이 지켜지려면 <strong>늦어도 11월 말까지 KENCIS에 뷰익 인증이 떠야 합니다.</strong> 그 전에 뜨지 않으면 연내 출시는 사실상 어렵습니다.</p>
+  </div>
+</section>
+
+<!-- ══ 2. 출발 자료 ══ -->
+<section>
+  <div class="sechead">
+    <p class="eyebrow">02 · 출발 자료</p>
+    <h2>두 기사가 각각 말하는 것</h2>
+  </div>
+
+  <div class="tablewrap">
+    <table class="big">
+      <thead>
+        <tr><th style="width:14%">항목</th><th style="width:43%">지피코리아 <span class="mono">2026-07-30</span></th><th style="width:43%">Electrek <span class="mono">2026-08-05</span></th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>핵심</b></td>
+          <td>뷰익 일렉트라 E7(PHEV) <b>국내 투입 검토 중</b></td>
+          <td>SAIC-GM 합작 20년 연장(2047년까지), <b>중국산 뷰익 EV 해외 수출</b></td>
+        </tr>
+        <tr>
+          <td><b>차종</b></td>
+          <td>국내 생산 엔비스타·앙코르 GX + 중국산 일렉트라 E7</td>
+          <td>일렉트라 E7 (첫 해외 수출 모델)</td>
+        </tr>
+        <tr>
+          <td><b>시기</b></td>
+          <td>"국내 인증 가능성과 시장 반응 종합 검토" — <b>GM 공식 입장 없음</b></td>
+          <td><b>2026년 10월</b>부터 수출 개시</td>
+        </tr>
+        <tr class="hl">
+          <td><b>대상 시장</b></td>
+          <td>한국</td>
+          <td>중동·아프리카·남미·멕시코·아태 — <b>한국은 명시되지 않음</b></td>
+        </tr>
+        <tr>
+          <td><b>E7 전기 주행거리</b></td>
+          <td class="num">235 km (CLTC)</td>
+          <td class="num">230 km (CLTC)</td>
+        </tr>
+        <tr>
+          <td><b>E7 복합 주행거리</b></td>
+          <td class="num">1,630 km (CLTC)</td>
+          <td class="num">1,630 km (CLTC)</td>
+        </tr>
+        <tr>
+          <td><b>그 밖</b></td>
+          <td>전장 4,850 mm · 휠베이스 2,850 mm<br>중국 가격 약 3,460~4,330만 원</td>
+          <td>1.5 L 엔진 + 165 kW 모터 + 32.6 kWh 배터리<br>2026-04 중국 출시, 첫 달 1만 대 이상 판매</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warnbox">
+    <b>수치 불일치 처리</b>
+    <p>E7 전기 주행거리만 <b>235 km(지피코리아)</b> vs <b>230 km(Electrek)</b>로 갈립니다. 복합 1,630 km는 양쪽이 일치합니다. 트림 차이거나 반올림으로 보이지만 어느 쪽이 원본인지 확인되지 않아 <strong>양쪽을 모두 표기하고 한쪽으로 통일하지 않았습니다.</strong></p>
+  </div>
+
+  <div class="note">
+    <b>해석</b>
+    <p>Electrek 원문에 한국은 수출 대상국으로 없습니다. "아태(Asia-Pacific)"에 한국이 포함되는지도 원문에 없습니다. 지피코리아의 E7 국내 도입설은 GM 발표가 아니라 <strong>국내에서 포착된 위장막 차량에 근거한 업계 추측</strong>입니다.</p>
+  </div>
+</section>
+
+<!-- ══ 3. 절차 ══ -->
+<section>
+  <div class="sechead">
+    <p class="eyebrow">03 · 절차</p>
+    <h2>한국에서 차를 팔려면 — 단계별</h2>
+  </div>
+  <p>한국은 <strong>형식승인제가 아니라 자기인증제</strong>(2003년~)입니다. 정부 승인을 미리 받는 게 아니라 제작사가 스스로 기준 적합을 인증하고 정부가 사후에 조사합니다. <strong>단, 배출가스·소음만은 예외로 사전 인증이 필수</strong>입니다 — 이 한 줄이 아래 전체 구조를 결정합니다.</p>
+
+  <!-- 판매 전 -->
+  <div class="phase">
+    <div class="phase-title">A · 판매 전 필수</div>
+
+    <div class="step is-ok">
+      <div class="num">1</div>
+      <div class="body">
+        <b>제작자등 등록</b>
+        <div class="meta">제작·시험·검사시설을 <span class="org">국토교통부 자동차정책과</span>에 등록</div>
+        <div class="law">자동차관리법 §30 · 시행규칙 §31</div>
+      </div>
+      <div class="stat"><span class="chip c-ok">보유</span></div>
+    </div>
+
+    <div class="step is-block">
+      <div class="num">2</div>
+      <div class="body">
+        <b>배출가스·소음 인증 <span class="chip c-block">유일한 사전 규제</span></b>
+        <div class="meta">인증신청서를 <span class="org">국립환경과학원</span>에 KENCIS 전산시스템으로 제출. 시험항목: 배출가스·소음·증발가스·저온시동시 CO·자기진단장치</div>
+        <div class="law">대기환경보전법 / 제작자동차 인증규정 §7 · §26 &nbsp;·&nbsp; 공개 조회 가능</div>
+      </div>
+      <div class="stat"><span class="chip c-block">미통과 · 0건</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <b>안전기준 자기인증 + 자기인증 표시</b>
+        <div class="meta">제작자가 자체 인증. 리벳 등 견고한 방식으로 차량에 표시 부착</div>
+        <div class="law">자동차관리법 §30 · 시행규칙 §31 · §39의2</div>
+      </div>
+      <div class="stat"><span class="chip c-unk">확인 불가</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <b>제원통보 → 제원관리번호 부여</b>
+        <div class="meta"><strong>판매개시 10일 전까지</strong> 제원통보서(외관도·제원표 첨부) 제출 → <span class="org">한국교통안전공단 자동차안전연구원</span>(성능시험대행자)이 10일 이내 번호 부여</div>
+        <div class="law">자동차관리법 시행규칙 §39</div>
+      </div>
+      <div class="stat"><span class="chip c-unk">확인 불가</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <b>에너지소비효율 시험·신고 + 연비라벨</b>
+        <div class="meta">CVS-75 모드 측정 → 시험성적서 발급일로부터 <strong>30일 이내</strong> <span class="org">한국에너지공단</span> 신고. 시험기관은 에너지기술연구원·자동차부품연구원·석유관리원 중 택일(자체시험도 가능)</div>
+        <div class="law">자동차의 에너지소비효율 및 등급표시에 관한 규정 §4~§10</div>
+      </div>
+      <div class="stat"><span class="chip c-unk">확인 불가</span></div>
+    </div>
+  </div>
+
+  <!-- 전동화 -->
+  <div class="phase">
+    <div class="phase-title">B · 전동화 모델일 때 추가 &nbsp;—&nbsp; 일렉트라 E7 도입 시 해당</div>
+
+    <div class="step">
+      <div class="num">6</div>
+      <div class="body">
+        <b>배터리 안전성 인증</b>
+        <div class="meta">2023년 개정 자동차관리법, <strong>2025년 2월 시행.</strong> 기존 자기인증 → <strong>정부 사전인증</strong>으로 전환. <span class="org">한국교통안전공단</span> 등에서 열충격·연소·과열방지·단락·과충전·과방전·과전류·진동·충격·압착·낙하·침수 등 <strong>13개 항목</strong> 시험 통과 후 안전성인증서 교부</div>
+        <div class="law">자동차관리법 개정(2023-08) · 시행 2025-02</div>
+      </div>
+      <div class="stat"><span class="chip c-unk">해당 시 필수</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">7</div>
+      <div class="body">
+        <b>배터리 이력관리제</b>
+        <div class="meta">제작 단계에서 개별 배터리에 식별번호 부여 → 자동차등록원부에 등록, 운행·폐기까지 관리</div>
+      </div>
+      <div class="stat"><span class="chip c-unk">해당 시 필수</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">8</div>
+      <div class="body">
+        <b>저공해차 인증 / 보조금 자격</b>
+        <div class="meta">2026년부터 차량 단위가 아니라 <strong>제작·수입사 단위 '사업수행자 평가'</strong> 신설 — 기술개발 역량·사업 지속가능성·산업/일자리 기여·안전 및 사후관리 역량을 심사해 보급사업 참여 자격 자체를 부여. <strong>국내 인프라 기여도</strong>(국내 생산 비중, A/S망, 충전망)가 반영되어 해외 제조 브랜드는 감액·미지급 가능</div>
+      </div>
+      <div class="stat"><span class="chip c-unk">해당 시 필수</span></div>
+    </div>
+  </div>
+
+  <!-- 판매 후 -->
+  <div class="phase">
+    <div class="phase-title">C · 판매 후 사후관리</div>
+
+    <div class="step">
+      <div class="num">9</div>
+      <div class="body">
+        <b>수시검사</b>
+        <div class="meta">판매목적 생산(통관) <strong>1년 이내</strong> 배출가스·소음 재검사</div>
+        <div class="law">제작자동차 인증규정 §36</div>
+      </div>
+      <div class="stat"><span class="chip c-neut">출시 후</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">10</div>
+      <div class="body">
+        <b>정기검사</b>
+        <div class="meta">동일차종 단위로 매월 제작자가 실시 (<strong>월 501대 미만이면 분기 단위</strong>)</div>
+        <div class="law">제작자동차 인증규정 §44</div>
+      </div>
+      <div class="stat"><span class="chip c-neut">출시 후</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">11</div>
+      <div class="body">
+        <b>자기인증 적합조사</b>
+        <div class="meta">국토교통부장관이 판매 차량의 안전기준 적합 여부를 사후 확인</div>
+        <div class="law">자동차관리법 §30의3</div>
+      </div>
+      <div class="stat"><span class="chip c-neut">출시 후</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">12</div>
+      <div class="body">
+        <b>제작결함 시정(리콜)</b>
+        <div class="meta">결함 발견 시 지체 없이 공개하고 시정조치</div>
+        <div class="law">자동차관리법 §31</div>
+      </div>
+      <div class="stat"><span class="chip c-neut">출시 후</span></div>
+    </div>
+
+    <div class="step">
+      <div class="num">13</div>
+      <div class="body">
+        <b>저공해차 보급목표제</b>
+        <div class="meta">연간 일정 규모 이상 판매하는 제조·수입사에 친환경차 판매 비율 의무화</div>
+        <div class="law">2026년 28% → 27년 32% → 28년 36% → 29년 43% → 2030년 50%</div>
+      </div>
+      <div class="stat"><span class="chip c-neut">브랜드 합산</span></div>
+    </div>
+  </div>
+
+  <div class="warnbox">
+    <b>이 표에서 뺀 것</b>
+    <p>텔레매틱스·무선키 관련 <b>전파법 KC 적합성평가</b>(국립전파연구원)는 통상 필요하지만, 이번 조사에서 원문 근거를 확인하지 못해 <strong>목록에 넣지 않았습니다.</strong> 다른 출처의 값으로 메우지 않았으며, 별도 확인이 필요한 항목입니다.</p>
+  </div>
+</section>
+
+<!-- ══ 4. 진행 상황 ══ -->
+<section>
+  <div class="sechead">
+    <p class="eyebrow">04 · 대조</p>
+    <h2>GM/뷰익이 실제로 한 것과 안 한 것</h2>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="chip c-ok">완료</span> &nbsp;브랜드 도입 공식 발표</h3>
+      <p style="font-size:14.5px"><b class="mono">2025-12-15</b> · GM 한국사업장 2026 비즈니스 전략 컨퍼런스(청라 주행시험장)</p>
+      <p style="font-size:14px;color:var(--muted);border-left:2px solid var(--line-hard);padding-left:12px">"2026년에는 쉐보레와 캐딜락을 기반으로, GMC와 뷰익이라는 두 개의 신규 브랜드를 한국에 도입해 시장 내 입지를 더욱 강화할 것"<br><span style="font-size:12.5px">— 구스타보 콜로시 영업·서비스·마케팅 부사장</span></p>
+      <ul class="tight">
+        <li>한국은 <b>북미(미국·캐나다·멕시코) 제외 GM 4개 브랜드를 모두 도입하는 첫 시장</b></li>
+        <li>제품 업그레이드에 <b>약 3억 달러(약 4,400억 원)</b> 투자</li>
+        <li>2024년 <b>1.6조 원 흑자</b>, 2002년 이후 누적 1,330만 대 생산·국내 250만 대 판매</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="chip c-ok">완료</span> &nbsp;판매망 방식 확정</h3>
+      <ul class="tight">
+        <li>뷰익은 <b>기존 쉐보레 딜러망</b>을 통해 판매 — GM 한국사업장이 공식 확인</li>
+        <li>캐딜락 + GMC는 2026년 2월 신설된 별도 <b>'Premium Channel'</b>로 통합 운영</li>
+        <li>뷰익 포지셔닝: 쉐보레(대중)와 캐딜락(럭셔리) 사이의 <b>매스티지 공백</b></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="chip c-ok">완료</span> &nbsp;실차 국내 검증 주행</h3>
+      <ul class="tight">
+        <li><b class="mono">2026-04</b> 3세대 <b>엔클레이브</b>가 위장막 없이 국내 공도에서 최종 검증 테스트 중 포착</li>
+        <li><b class="mono">2026-06~07</b> <b>엔비스타</b> 위장막 차량 포착</li>
+        <li>이후 <b>일렉트라 E7</b> 위장막 차량도 잇따라 포착</li>
+      </ul>
+      <p style="font-size:13.5px;color:var(--muted)">GM 관계자는 엔클레이브에 대해 "뷰익 브랜드는 올해 한국에 도입되지만, 엔클레이브는 출시가 확정된 모델이 아니다"라고 선을 그었습니다.</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="chip c-ok">완료</span> &nbsp;브랜드 커뮤니케이션 개시</h3>
+      <ul class="tight">
+        <li><b class="mono">2026-07-09</b> 브랜드 슬로건 <b>"Exceptional by Design"</b>과 'Independent Spirits' 철학을 국내 언론에 소개</li>
+        <li><b class="mono">2026-07-22</b> "올해 하반기 뷰익 브랜드와 신차 1종 국내 공식 출시 예정" 보도</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:8px">직접 조회 결과 — 배출가스·소음 인증 <span class="chip c-block">0건</span></h3>
+  <p>국립환경과학원 KENCIS 인증현황을 직접 조회했습니다. <b>2025년·2026년 전체 / 국내 제작차·수입 제작차 양쪽 / 업체명·차명 검색 모두</b>:</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>검색어</th><th class="num">국내 제작차</th><th class="num">수입 제작차</th></tr></thead>
+      <tbody>
+        <tr><td>뷰익 / Buick</td><td class="num" style="color:var(--block);font-weight:700">0건</td><td class="num" style="color:var(--block);font-weight:700">0건</td></tr>
+        <tr><td>엔비스타 / Envista</td><td class="num" style="color:var(--block);font-weight:700">0건</td><td class="num" style="color:var(--block);font-weight:700">0건</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>같은 기간 GM 계열이 받은 인증은 전부 다른 브랜드입니다.</p>
+  <p class="scrollhint">← 표를 좌우로 밀어서 보세요</p>
+  <div class="tablewrap">
+    <table class="big">
+      <thead>
+        <tr><th>업체명</th><th>차명 (형식)</th><th>연료</th><th class="num">인증일</th><th>구분</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>한국지엠(주)</td><td>트랙스 1.2터보 <span class="mono">LA58P</span></td><td>휘발유</td><td class="num">2026-06-30</td><td>신규</td></tr>
+        <tr><td>한국지엠(주)</td><td>트레일블레이저 1.35T AWD/FWD</td><td>휘발유</td><td class="num">2026-06-19</td><td>변경</td></tr>
+        <tr><td>지엠아시아퍼시픽지역본부(주)</td><td>캐딜락 비스틱 <span class="mono">C39ML</span></td><td>전기</td><td class="num">2026-08-03</td><td>신규</td></tr>
+        <tr><td>지엠아시아퍼시픽지역본부(주)</td><td>캐딜락 리릭 <span class="mono">XP8RL</span></td><td>전기</td><td class="num">2026-03-16</td><td>신규</td></tr>
+        <tr><td>지엠아시아퍼시픽지역본부(주)</td><td>지엠씨 허머 EV SUV <span class="mono">TE8DE</span></td><td>전기</td><td class="num">2026-02-19</td><td>신규</td></tr>
+        <tr class="hl"><td>지엠아시아퍼시픽지역본부(주)</td><td>지엠씨 아카디아 드날리 <span class="mono">EN9KS</span></td><td>휘발유</td><td class="num">2025-12-22</td><td>신규</td></tr>
+        <tr class="hl"><td>지엠아시아퍼시픽지역본부(주)</td><td>지엠씨 캐니언 AT4X/드날리 <span class="mono">P29EK</span></td><td>휘발유</td><td class="num">2025-12-22</td><td>신규</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dangerbox">
+    <b>이게 왜 결정적인가</b>
+    <p>인증은 판매 전 <strong>반드시</strong> 선행돼야 하는 유일한 사전 규제입니다. 뷰익 인증이 0건이라는 건 2026년 8월 6일 현재 <strong>어떤 뷰익 모델도 판매 개시가 물리적으로 불가능</strong>하다는 뜻입니다.</p>
+  </div>
+
+  <h3 style="margin-top:8px">공식 채널에도 아직 없음</h3>
+  <ul class="tight">
+    <li><b>GM 한국사업장 브랜드 페이지</b>(<span class="mono">gm-korea.co.kr/ko/home/gm-brands.html</span>) 직접 확인 — <b>쉐보레 코리아 / 캐딜락 코리아 / GMC 코리아 3개만 등재, 뷰익 없음</b></li>
+    <li>GM 한국사업장 뉴스룸 — 뷰익 <b>단독 보도자료 0건</b> (2025-12 전략발표 보도자료 안에 언급만)</li>
+    <li>출시 차종·가격·사전계약 <b>미발표</b></li>
+  </ul>
+
+  <div class="warnbox">
+    <b>확인 불가와 미완은 다릅니다</b>
+    <p>제작자등 등록·자기인증·제원통보·연비신고는 <strong>공개 조회 수단 자체가 없습니다.</strong> 배출가스 인증조차 없는 상태이므로 이들 역시 미완이거나 진행 중일 가능성이 높지만, 이는 <strong>"확인하지 못했다"이지 "하지 않았다"가 아닙니다.</strong></p>
+  </div>
+</section>
+
+<!-- ══ 5. 선행지표 ══ -->
+<section>
+  <div class="sechead">
+    <p class="eyebrow">05 · 선행지표</p>
+    <h2>출시 시점을 미리 읽는 방법</h2>
+  </div>
+
+  <h3>가장 정확한 지표 — KENCIS 신규인증일</h3>
+  <p>GMC 아카디아 실측 사례가 기준선을 줍니다.</p>
+
+  <div class="tl">
+    <div class="node">
+      <div class="d">2025-12-22</div>
+      <div class="t">배출가스·소음 신규인증<br><span class="mono">EN9KS · 지엠아시아퍼시픽</span></div>
+    </div>
+    <div class="gap"><span>→</span>36일</div>
+    <div class="node">
+      <div class="d">2026-01-27</div>
+      <div class="t">국내 공식 출시 · 당일 판매 개시<br><span class="mono">8,990만 원 (개소세 3.5% 포함)</span></div>
+    </div>
+  </div>
+
+  <p>GMC 캐니언(<span class="mono">7,685만 원</span>부터)도 같은 날 인증받고 비슷한 시점 출시됐습니다. 즉 <strong>신규인증일 + 약 5주 = 출시일</strong>.</p>
+
+  <div class="note">
+    <b>활용법</b>
+    <p><a href="https://kencis.me.go.kr/new_kencis/hms/cs01/hmscs01b01.do">KENCIS 인증현황</a>에서 <b>인증년도 2026 + 업체명 "지엠"</b>으로 검색하세요. 로그인 불필요, 엑셀 다운로드도 됩니다. "뷰익" 또는 "엔비스타"가 뜨는 날이 <strong>출시 D-35 전후</strong>입니다.</p>
+    <p style="font-size:13.5px">· <b>국내 제작차</b>로 뜨면 → 엔비스타 / 앙코르 GX (부평·창원 생산분)<br>· <b>수입 제작차</b>로 뜨면 → 엔클레이브(미국) 또는 일렉트라 E7(중국)</p>
+  </div>
+
+  <h3 style="margin-top:8px">그 밖의 지표</h3>
+  <div class="tablewrap">
+    <table class="big">
+      <thead><tr><th style="width:26%">지표</th><th style="width:52%">무엇을 보나</th><th style="width:22%">현재</th></tr></thead>
+      <tbody>
+        <tr><td><b>KENCIS 신규인증</b></td><td>배출가스·소음 인증 등재 → 출시 D-35 전후</td><td><span class="chip c-block">0건</span></td></tr>
+        <tr><td>에너지공단 연비 신고</td><td>시험성적서 발급 30일 내 신고 → 인증 직후~출시 직전</td><td><span class="chip c-unk">확인 불가</span></td></tr>
+        <tr><td>GM 한국사업장 브랜드 페이지</td><td>'뷰익 코리아' 항목 추가 여부</td><td><span class="chip c-block">3개뿐</span></td></tr>
+        <tr><td>뉴스룸 보도자료</td><td>아카디아처럼 출시 당일 배포</td><td><span class="chip c-block">없음</span></td></tr>
+        <tr><td>위장막 차량 포착</td><td>최종 검증 단계 신호 (인증 3~6개월 전)</td><td><span class="chip c-ok">확인됨</span></td></tr>
+        <tr><td>딜러 채용·전시장 개편</td><td>쉐보레 딜러망에 뷰익 사이니지 추가</td><td><span class="chip c-unk">확인 불가</span></td></tr>
+        <tr><td>브랜드 슬로건·철학 공개</td><td>통상 출시 2~4개월 전 시작</td><td><span class="chip c-ok">2026-07-09</span></td></tr>
+        <tr><td>사전계약 개시</td><td>통상 출시 2~4주 전</td><td><span class="chip c-block">없음</span></td></tr>
+        <tr><td>배터리 안전성 인증</td><td>E7 도입 시 필수, 13개 항목</td><td><span class="chip c-unk">확인 불가</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warnbox">
+    <b>지표로 쓰기 어려운 것 — 시도했으나 기각</b>
+    <p><b>상표권:</b> KIPRIS 직접 조회를 시도했으나 API 접근에 실패했습니다. 다만 뷰익은 전 세계 브랜드라 한국 상표가 판매 여부와 무관하게 오래전부터 등록돼 있을 가능성이 높아 <strong>출시 신호로서 가치가 낮습니다.</strong></p>
+    <p><b>도메인:</b> <span class="mono">buickkorea.co.kr</span> 접속을 시도했으나, 같은 환경에서 <span class="mono">cadillac.co.kr</span>·<span class="mono">chevrolet.co.kr</span>도 함께 타임아웃이 나서 <strong>판별 불가</strong>였습니다. 지표에서 제외했습니다.</p>
+  </div>
+</section>
+
+<!-- ══ 6. 종합 ══ -->
+<section>
+  <div class="sechead">
+    <p class="eyebrow">06 · 종합</p>
+    <h2>판단</h2>
+  </div>
+
+  <div class="tablewrap">
+    <table class="big">
+      <thead><tr><th style="width:8%" class="num">#</th><th style="width:52%">단계</th><th style="width:40%">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>브랜드 도입 결정·발표</td><td><span class="chip c-ok">완료</span> <span class="mono">2025-12-15</span></td></tr>
+        <tr><td class="num">2</td><td>판매 채널 확정 (쉐보레 딜러망)</td><td><span class="chip c-ok">완료</span></td></tr>
+        <tr><td class="num">3</td><td>실차 국내 검증 주행</td><td><span class="chip c-ok">진행 중</span></td></tr>
+        <tr><td class="num">4</td><td>브랜드 커뮤니케이션 개시</td><td><span class="chip c-ok">완료</span> <span class="mono">2026-07</span></td></tr>
+        <tr class="hl"><td class="num">5</td><td><b>배출가스·소음 인증</b></td><td><span class="chip c-block">0건 — 직접 확인</span></td></tr>
+        <tr><td class="num">6</td><td>자기인증·제원통보·연비신고</td><td><span class="chip c-unk">확인 불가</span></td></tr>
+        <tr><td class="num">7</td><td>차종·가격 공식 발표</td><td><span class="chip c-block">미발표</span></td></tr>
+        <tr><td class="num">8</td><td>사전계약·출시</td><td><span class="chip c-block">미착수</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2" style="margin-top:6px">
+    <div class="card">
+      <h3>첫 모델은 엔비스타가 유력</h3>
+      <p style="font-size:14.5px">GM Authority가 "국내 생산 엔비스타가 첫 모델, 고volume 대중형 유틸리티로 포지셔닝"이라고 단독 보도했고, 부평 생산분이라 인증·물류가 가장 빠릅니다. 예상가는 미국 판매가 기준 <b>3,700만 원 이상</b>이나 <strong>이는 매체 추정치이며 GM 발표가 아닙니다.</strong></p>
+      <p style="font-size:13px;color:var(--muted)">생산지에 대해 매체 간 차이가 있습니다 — 엠투데이는 엔비스타=부평, 앙코르 GX=창원으로, 시사위크는 양쪽 모두 부평으로 적었습니다. 전자를 따랐습니다.</p>
+    </div>
+    <div class="card">
+      <h3>일렉트라 E7은 별개 트랙</h3>
+      <ul class="tight">
+        <li>Electrek 원문에 <b>한국이 수출 대상국으로 없음</b></li>
+        <li>중국산이라 <b>배터리 안전성 사전인증 + 2026년 신설 사업수행자 평가</b>를 추가로 통과해야 함</li>
+        <li><b>국내 인프라 기여도</b> 평가에서 불리</li>
+        <li>지피코리아 기사도 "검토"·"가능성" 수준이고 <b>GM 공식 입장은 없음</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>결론</b>
+    <p>실차 검증까지 마친 상태에서 <strong>인증이라는 마지막 관문 직전에 서 있습니다.</strong> GM이 공언한 "2026년 하반기 뷰익 브랜드 + 신차 1종"이 지켜지려면 아카디아 사례(인증→출시 36일)를 적용해 <strong>11월 말까지 KENCIS에 뷰익 인증이 등재</strong>돼야 합니다. 그 시점까지 확인할 지표는 단 하나 — KENCIS 인증현황입니다.</p>
+  </div>
+</section>
+
+<!-- ══ 출처 ══ -->
+<footer class="refs">
+  <h2 style="font-size:16px;color:var(--text)">출처</h2>
+  <ol>
+    <li><b>1차 조회 (본 보고서에서 직접 수행, 2026-08-06)</b> — <a href="https://kencis.me.go.kr/new_kencis/hms/cs01/hmscs01b01.do">KENCIS 자동차 배출가스·소음 인증현황</a> · <a href="https://www.gm-korea.co.kr/ko/home/gm-brands.html">GM 한국사업장 브랜드 포트폴리오</a></li>
+    <li><b>출발 자료</b> — <a href="https://www.gpkorea.com/news/articleView.html?idxno=145112">지피코리아, 「GM 뷰익, 1600km 주행 PHEV '일렉트라 E7' 국내 투입 '만지작'」 (2026-07-30, 김기홍)</a> · <a href="https://electrek.co/2026/08/05/gm-buick-evs-china-overseas-suv/">Electrek, "GM is sending Buick EVs made in China overseas" (2026-08-05)</a></li>
+    <li><b>GM 한국사업장 공식 보도자료</b> — <a href="https://news.gm-korea.co.kr/ko/home/newsroom.detail.html/Pages/news/kr/ko/2025/dec/1215_gm_2025_Vision-Conference.html">2026 비즈니스 전략 컨퍼런스 (2025-12-15)</a> · <a href="https://news.gm-korea.co.kr/ko/home/newsroom.detail.html/Pages/news/kr/ko/2026/jan/0127_GMC_ACADIA.html">GMC 아카디아 국내 출시 (2026-01-27)</a></li>
+    <li><b>법령·절차</b> — <a href="https://www.kaida.co.kr/ko/sense/cer.do">한국수입자동차협회, 수입자동차 인증 절차</a> · <a href="https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%EC%A0%9C%EC%9E%91%EC%9E%90%EB%8F%99%EC%B0%A8%20%EC%9D%B8%EC%A6%9D%20%EB%B0%8F%20%EA%B2%80%EC%82%AC%20%EB%B0%A9%EB%B2%95%EA%B3%BC%20%EC%A0%88%EC%B0%A8%20%EB%93%B1%EC%97%90%20%EA%B4%80%ED%95%9C%20%EA%B7%9C%EC%A0%95">제작자동차 인증 및 검사 방법과 절차 등에 관한 규정</a> · <a href="https://www.molit.go.kr/LCMS/DWN.jsp?fold=/N01_B/&amp;fileName=%EC%9E%90%EB%8F%99%EC%B0%A8%EC%A0%9C%EC%9E%91%EC%9E%90%EB%93%B1+%EB%93%B1%EB%A1%9D,%EB%B3%80%EA%B2%BD,%EB%B0%98%EB%82%A9+%EB%A7%A4%EB%89%B4%EC%96%BC+23%EB%85%84+v2.pdf">국토교통부, 자동차 제작자등 등록 매뉴얼</a></li>
+    <li><b>전동화 규제</b> — <a href="https://www.molit.go.kr/USR/NEWS/dtl.jsp?lcmspage=42&amp;id=95090356">국토교통부, 전기차 배터리 안전성 인증제 도입</a> · <a href="https://www.etnews.com/20260105000263">전자신문, 「2030년 신차 절반은 '전기·수소차'…기후부, 보급목표 상향 고시」 (2026-01-05)</a></li>
+    <li><b>GM Authority</b> — <a href="https://gmauthority.com/blog/2025/12/gm-introducing-buick-and-expanding-gmc-lineup-in-south-korea/">Buick·GMC 한국 도입 (2025-12)</a> · <a href="https://gmauthority.com/blog/2026/01/buick-could-replace-chevrolet-as-gms-main-brand-in-korea/">뷰익의 쉐보레 대체 가능성 및 엔비스타 단독 보도 (2026-01)</a> · <a href="https://gmauthority.com/blog/2026/02/gm-korea-strengthening-focus-on-premium-vehicle-segment/">프리미엄 세그먼트 집중·Premium Channel (2026-02)</a> · <a href="https://gmauthority.com/blog/2026/04/gm-conducting-buick-enclave-validation-tests-in-south-korea/">엔클레이브 국내 검증 테스트 (2026-04)</a></li>
+    <li><b>국내 보도</b> — <a href="https://www.kmib.co.kr/article/view.asp?arcid=0030086860">국민일보 (2026-07-09, 이대희)</a> · <a href="https://zdnet.co.kr/view/?no=20260721161124">ZDNet Korea (2026-07-23)</a> · <a href="https://www.gpkorea.com/news/articleView.html?idxno=144928">지피코리아 (2026-07-22)</a> · <a href="https://www.autodaily.co.kr/news/articleView.html?idxno=539937">엠투데이 (2025-12-15)</a> · <a href="https://www.sisaweek.com/news/articleView.html?idxno=231803">시사위크 (2025-12-15)</a> · <a href="https://www.news-wa.com/article/automobiles/new-car/2026/07/01/20260701500009">뉴스와 (2026-07-01)</a></li>
+  </ol>
+  <p class="disclaim">
+    본 문서는 2026-08-06 시점의 공개 자료와 공공 DB 조회 결과를 대조한 조사 보고서입니다. KENCIS 조회 결과는 조회 시점 기준이며 이후 갱신될 수 있습니다.
+    "확인 불가"로 표시한 항목은 공개 조회 수단이 없어 검증하지 못한 것으로, 해당 절차가 수행되지 않았다는 의미가 아닙니다.
+    가격·주행거리 등 GM이 공식 발표하지 않은 수치는 매체 추정치임을 본문에 표기했습니다. 전파법 KC 적합성평가는 원문 근거를 확인하지 못해 절차 목록에서 제외했습니다.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

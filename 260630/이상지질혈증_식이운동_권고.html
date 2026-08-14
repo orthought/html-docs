@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이상지질혈증 환자의 식이·운동 상담 요약</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --text:#1a1d21; --muted:#5c6570;
+    --line:#e3e7ec; --accent:#0f6e5c; --accent-soft:#e6f2ef;
+    --p1:#1d5fa8; --p1-soft:#e8f0fa;
+    --p2:#8a4b9c; --p2-soft:#f4ebf7;
+    --warn:#b3541e; --warn-soft:#fdf0e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171a; --card:#1c2024; --text:#e8eaed; --muted:#a3acb6;
+      --line:#2c3238; --accent:#4fbfa5; --accent-soft:#17302b;
+      --p1:#6fa8e8; --p1-soft:#16263a;
+      --p2:#c393d6; --p2-soft:#2a1c33;
+      --warn:#e09256; --warn-soft:#33241a;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 16px 64px;
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    line-height:1.75; font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+
+  header.top{margin-bottom:28px}
+  .kicker{font-size:13px;letter-spacing:.04em;color:var(--accent);font-weight:700;text-transform:uppercase}
+  h1{font-size:28px;line-height:1.35;margin:8px 0 10px;letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:15px;margin:0}
+
+  .summary{
+    background:var(--accent-soft); border:1px solid var(--line);
+    border-left:4px solid var(--accent);
+    border-radius:10px; padding:16px 20px; margin:24px 0 32px;
+    font-size:15.5px;
+  }
+  .summary strong{color:var(--accent)}
+
+  section.patient{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:22px 24px; margin-bottom:24px;
+  }
+  section.p1{border-top:4px solid var(--p1)}
+  section.p2{border-top:4px solid var(--p2)}
+
+  .pt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px}
+  .badge{
+    display:inline-block;font-size:12.5px;font-weight:700;
+    padding:3px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .p1 .badge{background:var(--p1-soft);color:var(--p1)}
+  .p2 .badge{background:var(--p2-soft);color:var(--p2)}
+  h2{font-size:19px;margin:0;letter-spacing:-.01em}
+  .profile{font-size:14px;color:var(--muted);margin:2px 0 18px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+
+  h3{font-size:15.5px;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+  h3 .ico{font-size:17px}
+  h3:first-of-type{margin-top:4px}
+
+  ul{margin:6px 0 0;padding-left:20px}
+  li{margin:7px 0}
+  li::marker{color:var(--muted)}
+
+  .cite{
+    display:inline-block;font-size:11.5px;font-weight:700;vertical-align:super;
+    color:var(--accent); background:var(--accent-soft);
+    padding:1px 6px;border-radius:5px;margin-left:3px;text-decoration:none;
+  }
+  .cite:hover{filter:brightness(.92)}
+
+  .key{
+    background:var(--warn-soft);border-left:3px solid var(--warn);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin-top:14px;font-size:14.5px;
+  }
+  .key b{color:var(--warn)}
+
+  h2.sec{font-size:20px;margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+  th,td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{background:var(--bg);font-size:13px;letter-spacing:.02em;position:sticky;top:0}
+  thead th:nth-child(1){color:var(--p1)}
+  thead th:nth-child(2){color:var(--p2)}
+  tbody tr:last-child td{border-bottom:none}
+  td.ref{white-space:nowrap;color:var(--muted);font-size:13px}
+
+  .followup{
+    margin-top:28px;background:var(--card);border:1px dashed var(--accent);
+    border-radius:12px;padding:16px 20px;font-size:15px;
+  }
+  .followup .q-label{font-size:12.5px;font-weight:700;color:var(--accent);display:block;margin-bottom:4px}
+
+  ol.refs{padding-left:0;list-style:none;counter-reset:r;margin:0}
+  ol.refs li{
+    counter-increment:r;position:relative;padding:12px 0 12px 42px;
+    border-bottom:1px solid var(--line);font-size:14px;line-height:1.6;
+  }
+  ol.refs li:last-child{border-bottom:none}
+  ol.refs li::before{
+    content:counter(r);position:absolute;left:0;top:13px;
+    width:26px;height:26px;line-height:26px;text-align:center;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:7px;font-size:12.5px;font-weight:700;
+  }
+  .ref-title{font-weight:600}
+  .ref-meta{color:var(--muted);font-size:13px;margin-top:2px}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;
+    border-radius:5px;margin-left:6px;background:var(--p1-soft);color:var(--p1);
+    vertical-align:1px;
+  }
+  .tag.recent{background:var(--warn-soft);color:var(--warn)}
+
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  footer a{color:var(--accent)}
+
+  @media print{
+    body{background:#fff;padding:0;font-size:11pt}
+    section.patient,.tablewrap{break-inside:avoid}
+  }
+  @media (max-width:600px){
+    h1{font-size:23px}
+    section.patient{padding:18px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">OpenEvidence · 한국어 번역본</div>
+  <h1>이상지질혈증 환자 2인의 식이 · 운동 상담 권고</h1>
+  <p class="lead">근거 기반 생활습관 중재 요약 — 심혈관 예방 관점</p>
+</header>
+
+<div class="summary">
+  두 환자 모두 <strong>이상지질혈증</strong>이 확인되었고(환자 1은 경동맥 죽상경화증 동반), 따라서 기본 접근은 동일합니다 —
+  <strong>심장 건강 식이 패턴 + 규칙적인 유산소·저항 운동</strong>.
+  다만 <strong>복부비만, 음주, 신체활동 부족</strong>의 정도에 따라 강조점이 달라집니다.
+</div>
+
+<!-- 환자 1 -->
+<section class="patient p1">
+  <div class="pt-head">
+    <span class="badge">환자 1</span>
+    <h2>67세 남성 · 복부비만 · 경동맥 죽상경화증</h2>
+  </div>
+  <p class="profile">스타틴 + 에제티미브 복용 중 · 중등도 음주(맥주 500 mL, 주 3–4회) · 신체활동: 월 1회 등산</p>
+
+  <h3><span class="ico">🥗</span> 식이 권고</h3>
+  <ul>
+    <li><b>지중해식 식단</b>(또는 DASH / 식물성 위주 패턴)이 우선 권고됩니다. LDL-C 강하뿐 아니라 <b>심혈관 사건 감소</b>에 대해 가장 강력한 임상시험 근거를 가진 패턴이기 때문입니다. PREDIMED 연구에서 올리브유 또는 견과류를 보충한 지중해식 식단이 고위험 일차예방 환자에서 주요 심혈관 사건(MACE)을 감소시켰습니다.<a class="cite" href="#r1">1–2</a></li>
+    <li><b>권장 식품:</b> 채소, 과일, 콩류, 통곡물, 생선(주 2회 이상), 견과류, 올리브유<br>
+        <b>제한 식품:</b> 포화지방(붉은 고기·버터·열대유), 첨가당, 가공/정제 탄수화물<a class="cite" href="#r1">1–3</a></li>
+    <li>복부비만이 있으므로 <b>열량 제한을 통한 5–10% 체중 감량</b>이 구체적 목표입니다. 이는 중성지방과 인슐린 감수성을 개선합니다.<a class="cite" href="#r2">2</a></li>
+    <li><b>음주 감량</b>이 필요합니다(현재 맥주 500 mL, 주 3–4회). 음주 감소는 생활습관 관리의 일부로 권고되며, 특히 중성지방 조절에 직접적으로 관련됩니다.<a class="cite" href="#r1">1–2</a></li>
+  </ul>
+
+  <h3><span class="ico">🏃</span> 신체활동 권고</h3>
+  <ul>
+    <li>현행 가이드라인은 <b>중강도 유산소 운동 주 150분 이상</b>(또는 고강도 주 75분)과 <b>주 2회 이상의 저항 운동</b>을 권고합니다.<a class="cite" href="#r2">2</a><a class="cite" href="#r4">4–5</a></li>
+    <li>현재 활동량(월 1회 등산)은 목표에 크게 미달합니다.</li>
+    <li>연령(67세)과 경동맥 죽상경화증을 고려해 <b>점진적으로 증량</b>해야 합니다. 걷기·자전거·수영을 주 대부분의 날에 시행하고, 주 2회 저항 운동을 추가하는 것이 현실적 목표입니다.</li>
+    <li>65세 이상에서는 <b>균형 훈련을 포함한 복합 운동(multicomponent exercise)</b>도 함께 권고됩니다.<a class="cite" href="#r4">4</a><a class="cite" href="#r6">6</a></li>
+  </ul>
+
+  <div class="key"><b>핵심:</b> 체중 감량 + 음주 감량에 무게를 두고, 약물치료 병행 하에 경동맥 병변 진행을 추적 관찰합니다.</div>
+</section>
+
+<!-- 환자 2 -->
+<section class="patient p2">
+  <div class="pt-head">
+    <span class="badge">환자 2</span>
+    <h2>68세 여성 · 고지혈증 · 정상 체중 · 좌식 생활</h2>
+  </div>
+  <p class="profile">약물치료 없이 생활습관 교정만 시행 중 · 신체활동: 가사노동 정도</p>
+
+  <h3><span class="ico">🥗</span> 식이 권고</h3>
+  <ul>
+    <li>동일한 <b>심장 건강 식이 패턴</b>(지중해식 / DASH / 식물성 위주)을 적용합니다.<a class="cite" href="#r1">1–3</a></li>
+    <li><b>포화지방을 불포화지방으로 대체</b>(올리브유, 견과류, 생선)하고 <b>식이섬유를 증가</b>(통곡물, 콩류)시키는 데 초점을 둡니다. 약물치료를 하지 않으므로 <b>식이가 유일한 일차 지질강하 수단</b>입니다.<a class="cite" href="#r1">1–3</a></li>
+    <li>과체중이 아니므로 <b>열량 제한은 불필요</b>하며, <b>식이의 질</b>에 중점을 둡니다.</li>
+  </ul>
+
+  <h3><span class="ico">🏃</span> 신체활동 권고</h3>
+  <ul>
+    <li>주된 문제는 <b>좌식 행동</b>입니다. <b>가사노동만으로는 중강도 유산소 운동 기준을 충족하지 못합니다.</b></li>
+    <li><b>구조화된 유산소 운동</b>을 추가해 동일 목표(중강도 주 150–300분 또는 고강도 주 75–150분)에 도달하도록 상담하고, <b>주 2회 저항/근력 운동</b>을 병행합니다. 연령을 고려해 <b>균형·기능 훈련</b>도 권고됩니다.<a class="cite" href="#r4">4–6</a></li>
+    <li>좌식 상태에서 조금만 활동을 늘려도 유의한 심혈관 이득이 있으며, <b>비활동 → 규칙적 활동으로 전환할 때 상대위험 감소폭이 가장 큽니다</b>(예: 하루 30분 걷기).<a class="cite" href="#r4">4</a></li>
+  </ul>
+
+  <div class="key"><b>핵심:</b> 약물치료를 하지 않으므로 생활습관이 곧 일차 치료임을 강조하고, 좌식 시간을 단계적으로 줄여 나갑니다.</div>
+</section>
+
+<!-- 비교표 -->
+<h2 class="sec">한눈에 보는 비교</h2>
+<div class="tablewrap">
+<table>
+  <thead>
+    <tr>
+      <th style="width:38%">환자 1 (67세 남성)</th>
+      <th style="width:38%">환자 2 (68세 여성)</th>
+      <th style="width:24%">참고문헌</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>지중해식/DASH 패턴 + 5–10% 체중 감량을 위한 열량 제한, <b>음주 감량</b></td>
+      <td>지중해식/DASH 패턴, 불포화지방·식이섬유 강조, <b>열량 제한 불필요</b></td>
+      <td class="ref">Circulation 외<br>[1–2]</td>
+    </tr>
+    <tr>
+      <td>중강도 유산소 주 150분 이상(또는 고강도 75분) + 저항 운동 주 2회, 월 1회 등산에서 점진적 증량</td>
+      <td>동일한 유산소·저항 운동 목표, 좌식 시간 감소 및 가사활동 기반 확대</td>
+      <td class="ref">JACC 외<br>[2, 4–5]</td>
+    </tr>
+    <tr>
+      <td>음주 문제 상담, 경동맥 병변 진행 모니터링</td>
+      <td>약물치료가 없으므로 생활습관이 일차 치료임을 재강조</td>
+      <td class="ref">Circulation 외<br>[1–2]</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="followup">
+  <span class="q-label">원문의 후속 제안</span>
+  두 환자의 현재 LDL-C 수치와 ASCVD 위험도를 기준으로, <b>스타틴 치료 또는 추가 지질강하제가 언제 적응이 되는지</b> 검토해 볼 수 있습니다.
+</div>
+
+<!-- 참고문헌 -->
+<h2 class="sec">참고문헌</h2>
+<ol class="refs">
+  <li id="r1">
+    <div class="ref-title">2026 ACC/AHA/AACVPR/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Dyslipidemia<span class="tag recent">최신</span><span class="tag">가이드라인</span></div>
+    <div class="ref-meta">Circulation. 2026. Writing Committee Members, Blumenthal RS, Morris PB, et al.</div>
+  </li>
+  <li id="r2">
+    <div class="ref-title">2026 ACC/AHA/AACVPR/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Dyslipidemia<span class="tag recent">최신</span><span class="tag">가이드라인</span></div>
+    <div class="ref-meta">Journal of the American College of Cardiology. 2026. Blumenthal RS, Morris PB, Gaudino M, et al.</div>
+  </li>
+  <li id="r3">
+    <div class="ref-title">2021 Dietary Guidance to Improve Cardiovascular Health: A Scientific Statement From the American Heart Association<span class="tag">가이드라인</span></div>
+    <div class="ref-meta">Circulation. 2021. Lichtenstein AH, Appel LJ, Vadiveloo M, et al.</div>
+  </li>
+  <li id="r4">
+    <div class="ref-title">Exercise for Primary and Secondary Prevention of Cardiovascular Disease: JACC Focus Seminar 1/4</div>
+    <div class="ref-meta">Journal of the American College of Cardiology. 2022. Tucker WJ, Fegers-Wustrow I, Halle M, et al.</div>
+  </li>
+  <li id="r5">
+    <div class="ref-title">2019 ACC/AHA Guideline on the Primary Prevention of Cardiovascular Disease<span class="tag">가이드라인</span></div>
+    <div class="ref-meta">Journal of the American College of Cardiology. 2019. Arnett DK, Blumenthal RS, Albert MA, et al.</div>
+  </li>
+  <li id="r6">
+    <div class="ref-title">Lipid Management in Patients With Endocrine Disorders: An Endocrine Society Clinical Practice Guideline<span class="tag">가이드라인</span></div>
+    <div class="ref-meta">The Journal of Clinical Endocrinology and Metabolism. 2020. Newman CB, Blaha MJ, Boord JB, et al.</div>
+  </li>
+  <li id="r7">
+    <div class="ref-title">Exercise at the Extremes: The Amount of Exercise to Reduce Cardiovascular Events</div>
+    <div class="ref-meta">Journal of the American College of Cardiology. 2016. Eijsvogels TM, Molossi S, Lee DC, Emery MS, Thompson PD.</div>
+  </li>
+  <li id="r8">
+    <div class="ref-title">Association of Muscle-Strengthening and Aerobic Physical Activity With Mortality in US Adults Aged 65 Years or Older</div>
+    <div class="ref-meta">JAMA Network Open. 2022. Webber BJ, Piercy KL, Hyde ET, Whitfield GP.</div>
+  </li>
+  <li id="r9">
+    <div class="ref-title">Reprint Of: Cardiovascular Disease Prevention by Diet Modification: JACC Health Promotion Series</div>
+    <div class="ref-meta">Journal of the American College of Cardiology. 2018. Yu E, Malik VS, Hu FB.</div>
+  </li>
+  <li id="r10">
+    <div class="ref-title">Cardiovascular Disease Prevention by Diet Modification: JACC Health Promotion Series</div>
+    <div class="ref-meta">Journal of the American College of Cardiology. 2018. Yu E, Malik VS, Hu FB.</div>
+  </li>
+</ol>
+
+<footer>
+  원문 출처: <a href="https://www.openevidence.com/ask/92b01bca-ec9f-487f-ab08-aa317c846c4f">OpenEvidence — Diet and Exercise Advice</a><br>
+  원문에는 본문 외에 관련 그림 4점(JACC 2016 Figure 2, JAMA Netw Open 2022, JACC 2018 Figure 1 ×2)이 포함되어 있으며, 저작권 문제로 이 문서에는 포함하지 않았습니다.
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="서울 근교에서 캠핑장 예약 없이 조용히 머물 수 있는 강변 노지 차박 후보와 안전수칙">
+  <title>서울 근교 오지 느낌 노지 차박 가이드</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173029;
+      --muted: #60716b;
+      --paper: #f5f2e9;
+      --card: #fffdf7;
+      --line: #d9ded7;
+      --forest: #1f5b45;
+      --forest-dark: #163e30;
+      --river: #227b8f;
+      --sand: #d9b56c;
+      --warn: #9a4e24;
+      --shadow: 0 18px 48px rgba(23, 48, 41, .11);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 3%, rgba(34, 123, 143, .12), transparent 28rem),
+        linear-gradient(180deg, #edf3ec 0, var(--paper) 24rem);
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 72px 0 54px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -7rem;
+      bottom: -8rem;
+      width: 28rem;
+      height: 20rem;
+      border: 2px solid rgba(31, 91, 69, .12);
+      border-radius: 50%;
+      transform: rotate(-12deg);
+      box-shadow: 0 0 0 2.7rem rgba(34, 123, 143, .05), 0 0 0 5.4rem rgba(217, 181, 108, .06);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--forest);
+      font-size: .83rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(2.25rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -.055em;
+    }
+
+    .lead {
+      max-width: 700px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    button, .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid var(--forest);
+      border-radius: 999px;
+      color: #fff;
+      background: var(--forest);
+      font: inherit;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .16s ease, background .16s ease;
+    }
+
+    button:hover, .button:hover { transform: translateY(-1px); background: var(--forest-dark); }
+    button:focus-visible, .button:focus-visible, a:focus-visible { outline: 3px solid rgba(34, 123, 143, .4); outline-offset: 3px; }
+    .button.secondary { color: var(--forest); background: transparent; }
+    .button.secondary:hover { color: #fff; background: var(--forest); }
+
+    .snapshot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      overflow: hidden;
+      margin: 0 0 28px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .snapshot div { padding: 18px 20px; background: rgba(255, 253, 247, .94); }
+    .snapshot strong { display: block; color: var(--forest); font-size: 1.08rem; }
+    .snapshot span { color: var(--muted); font-size: .88rem; }
+
+    main { padding-bottom: 72px; }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 48px 0 18px;
+    }
+
+    h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.15rem); letter-spacing: -.035em; }
+    .section-title p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .places { display: grid; gap: 18px; }
+
+    .place {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 22px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 10px 32px rgba(23, 48, 41, .06);
+    }
+
+    .rank {
+      display: grid;
+      place-items: center;
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      color: #fff;
+      background: var(--forest);
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -.06em;
+    }
+
+    .place:nth-child(2) .rank { background: var(--river); }
+    .place:nth-child(3) .rank { color: var(--ink); background: var(--sand); }
+
+    .place-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    h3 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }
+    .address { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
+
+    .tag {
+      flex: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--forest);
+      background: #e5efe8;
+      font-size: .76rem;
+      font-weight: 850;
+    }
+
+    .tag.check { color: #765214; background: #f5e9cc; }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 16px 0;
+    }
+
+    .facts span {
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: #fff;
+      font-size: .81rem;
+    }
+
+    .place p { margin: 0; }
+    .tip { margin-top: 11px !important; color: var(--forest-dark); font-weight: 700; }
+
+    .place-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .place-links .button { min-height: 40px; padding: 8px 13px; font-size: .86rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 24px;
+      border-radius: 22px;
+      background: #e8efea;
+    }
+
+    .panel.warning { background: #f4e9df; }
+    .panel h2 { font-size: 1.35rem; }
+    .panel ul { margin: 14px 0 0; padding-left: 1.25rem; }
+    .panel li + li { margin-top: 7px; }
+
+    .legal {
+      margin-top: 18px;
+      padding: 20px 22px;
+      border-left: 5px solid var(--warn);
+      border-radius: 0 16px 16px 0;
+      color: #5f3925;
+      background: #fff7ef;
+    }
+
+    .legal strong { display: block; margin-bottom: 5px; }
+
+    footer {
+      padding: 24px 0 44px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 10;
+      padding: 10px 16px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--ink);
+      box-shadow: var(--shadow);
+      transform: translate(-50%, 120px);
+      transition: transform .22s ease;
+    }
+
+    .toast.show { transform: translate(-50%, 0); }
+
+    @media (max-width: 720px) {
+      .hero { padding-top: 46px; }
+      .snapshot, .grid-2 { grid-template-columns: 1fr; }
+      .place { grid-template-columns: 1fr; gap: 14px; padding: 20px; }
+      .rank { width: 58px; height: 58px; border-radius: 17px; font-size: 1.3rem; }
+      .place-head { flex-direction: column; gap: 8px; }
+      .section-title { align-items: start; flex-direction: column; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 10.5pt; }
+      .wrap { width: 100%; }
+      .hero { padding: 24px 0; }
+      h1 { font-size: 28pt; }
+      .actions, .place-links, .toast { display: none !important; }
+      .snapshot, .place { box-shadow: none; break-inside: avoid; }
+      .places { gap: 10px; }
+      .place { padding: 16px; }
+      .section-title { margin-top: 24px; }
+      footer { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Seoul nearby · Off-grid car camping</p>
+      <h1>서울 근교<br>오지 느낌 노지 차박</h1>
+      <p class="lead">캠핑장 예약도, 취사도 필요 없이 차 안에서 조용히 쉬고 싶은 사람을 위한 강변 노지 후보입니다. 유명 장소의 폐쇄·단속 가능성을 고려해 확인 수준도 함께 표시했습니다.</p>
+      <div class="actions" aria-label="문서 기능">
+        <button type="button" id="copyButton">내용 복사</button>
+        <button type="button" class="button secondary" onclick="window.print()">인쇄 · PDF 저장</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="content">
+    <section class="snapshot" aria-label="추천 요약">
+      <div><strong>가장 추천</strong><span>남노일강변유원지</span></div>
+      <div><strong>가장 한적</strong><span>개야리유원지 · 평일</span></div>
+      <div><strong>확인 기준</strong><span>2026년 8월</span></div>
+    </section>
+
+    <div class="section-title">
+      <h2>추천 장소 3곳</h2>
+      <p>서울 동부 출발 · 교통에 따라 약 1시간 30분~2시간</p>
+    </div>
+
+    <section class="places" aria-label="차박 장소 목록">
+      <article class="place">
+        <div class="rank" aria-label="1순위">01</div>
+        <div>
+          <div class="place-head">
+            <div>
+              <h3>홍천 남노일강변유원지</h3>
+              <p class="address">강원특별자치도 홍천군 남면 남노일리 369 · 내비 검색: 남노일강변유원지 또는 고주암교</p>
+            </div>
+            <span class="tag">공식 관광정보 확인</span>
+          </div>
+          <div class="facts" aria-label="장소 특성">
+            <span>무료</span><span>예약 없음</span><span>사이트 구획 없음</span><span>차량 진입</span><span>화장실 있음</span>
+          </div>
+          <p>넓은 홍천강 자갈밭에 차를 두고 머무는 개방형 노지입니다. 등록 오토캠핑장처럼 정해진 사이트나 전기시설이 없어 세 곳 중 오지 차박 느낌에 가장 가깝습니다.</p>
+          <p class="tip">자리 팁: 고주암교 바로 밑보다 조금 떨어진 단단한 자갈 구역. 2륜 승용차는 부드러운 모래밭 진입 금지.</p>
+          <div class="place-links">
+            <a class="button" href="https://map.naver.com/p/search/%EB%82%A8%EB%85%B8%EC%9D%BC%EA%B0%95%EB%B3%80%EC%9C%A0%EC%9B%90%EC%A7%80" target="_blank" rel="noopener">네이버지도</a>
+            <a class="button secondary" href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aa2edefa-4fb9-4c29-be8e-16d9fdc57f22" target="_blank" rel="noopener">관광공사 정보</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="place">
+        <div class="rank" aria-label="2순위">02</div>
+        <div>
+          <div class="place-head">
+            <div>
+              <h3>홍천 개야리유원지</h3>
+              <p class="address">강원특별자치도 홍천군 서면 개야리 · 내비 검색: 개야리유원지</p>
+            </div>
+            <span class="tag check">현장 확인 필수</span>
+          </div>
+          <div class="facts" aria-label="장소 특성">
+            <span>자갈 노지</span><span>편의시설 적음</span><span>평일 추천</span><span>솔로 차박</span>
+          </div>
+          <p>모곡밤벌보다 작고 편의시설도 적어 상대적으로 한적한 후보입니다. 최근 차박 후기는 있으나 상시 허용을 명시한 최신 공식 공지는 확인되지 않았습니다.</p>
+          <p class="tip">이용 조건: 입구에 차박·야영 금지 표지가 없을 때만 진입하고, 차 밖으로 의자·테이블·어닝을 펼치지 않습니다.</p>
+          <div class="place-links">
+            <a class="button" href="https://map.naver.com/p/search/%EA%B0%9C%EC%95%BC%EB%A6%AC%EC%9C%A0%EC%9B%90%EC%A7%80" target="_blank" rel="noopener">네이버지도</a>
+            <a class="button secondary" href="https://choinah.tistory.com/v/1371" target="_blank" rel="noopener">최근 현장 후기</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="place">
+        <div class="rank" aria-label="3순위">03</div>
+        <div>
+          <div class="place-head">
+            <div>
+              <h3>홍천 마곡유원지</h3>
+              <p class="address">강원특별자치도 홍천군 서면 마곡길 113-33</p>
+            </div>
+            <span class="tag">공식 관광정보 확인</span>
+          </div>
+          <div class="facts" aria-label="장소 특성">
+            <span>상시 개방</span><span>백사장·자갈밭</span><span>나무 그늘</span><span>수심 깊음</span>
+          </div>
+          <p>넓은 백사장과 자갈밭, 나무 그늘이 있는 자연발생형 강변입니다. 노지 분위기는 좋지만 고속도로와 수상레저 소음이 들릴 수 있습니다.</p>
+          <p class="tip">주의: 물이 깊은 구간이 있어 야간 입수는 피하고, 잠만 잘 목적이라면 평일 안쪽 자갈 구역이 낫습니다.</p>
+          <div class="place-links">
+            <a class="button" href="https://map.naver.com/p/search/%EB%A7%88%EA%B3%A1%EC%9C%A0%EC%9B%90%EC%A7%80" target="_blank" rel="noopener">네이버지도</a>
+            <a class="button secondary" href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=78a579ca-f91a-4eed-8f64-49657800aa55" target="_blank" rel="noopener">관광공사 정보</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-title">
+      <h2>차만 세우고 자는 기준</h2>
+      <p>현장 표지와 통제가 온라인 정보보다 우선합니다.</p>
+    </div>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>이렇게 이용하기</h2>
+        <ul>
+          <li>월~목요일 해지기 1~2시간 전에 도착</li>
+          <li>단단하고 높이가 있는 자갈 구역 선택</li>
+          <li>차 밖에는 아무 장비도 펼치지 않기</li>
+          <li>포장 음식과 물만 준비하고 쓰레기 전부 회수</li>
+          <li>주민 통행로와 낚시 진입로는 비워 두기</li>
+        </ul>
+      </div>
+      <div class="panel warning">
+        <h2>이때는 바로 철수</h2>
+        <ul>
+          <li>상류를 포함한 비·호우 예보가 있을 때</li>
+          <li>야영·차박·차량 진입 금지 표지가 있을 때</li>
+          <li>차량 바퀴가 모래에 조금이라도 빠질 때</li>
+          <li>사유지, 농로, 임도 또는 주민 민원이 있을 때</li>
+          <li>강물이 탁해지거나 갑자기 불어날 때</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="legal">
+      <strong>공영주차장은 노지 차박 후보에서 제외</strong>
+      국가·지자체·공공기관이 설치한 주차장에서는 취사 여부와 관계없이 야영행위가 금지됩니다. 차 안에 침구를 펴고 밤새 머무는 행위도 현장에서는 야영으로 판단될 수 있습니다. <a href="https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&amp;chrClsCd=010202&amp;efYd=20260603&amp;lsiSeq=280143&amp;urlMode=lsInfoP" target="_blank" rel="noopener">주차장법 제6조의3 확인</a>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="wrap">본 문서는 2026년 8월 공개 정보를 기준으로 작성했습니다. 하천 수위, 계절 통제, 주민 민원에 따라 이용 조건이 바뀔 수 있으므로 출발 당일 현장 안내를 다시 확인하세요.</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">내용을 복사했습니다</div>
+  <script>
+    const copyButton = document.querySelector('#copyButton');
+    const toast = document.querySelector('#toast');
+
+    copyButton.addEventListener('click', async () => {
+      const text = document.querySelector('#content').innerText.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.append(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+  </script>
+</body>
+</html>

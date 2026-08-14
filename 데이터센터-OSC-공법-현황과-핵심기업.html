@@ -1,0 +1,573 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터센터 OSC 공법 — 적용 현황과 핵심 기술·기업</title>
+<style>
+:root{
+  --bg:#f5f7f9; --card:#fff; --text:#1a1d21; --muted:#5c6570;
+  --line:#e2e7ec; --accent:#0f6e5c; --accent-soft:#e6f2ef;
+  --warn:#b26a00; --warn-soft:#fdf3e3; --danger:#b3261e; --danger-soft:#fdeceb;
+  --blue:#1a5fa8; --blue-soft:#e8f0fa;
+  --thead:#eef2f5; --zebra:#fafbfc;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131619; --card:#1b1f23; --text:#e8eaed; --muted:#a3acb6;
+    --line:#2b3137; --accent:#4fbfa5; --accent-soft:#16302b;
+    --warn:#e2a24a; --warn-soft:#332614; --danger:#f2837b; --danger-soft:#361d1b;
+    --blue:#6fa8e6; --blue-soft:#152534;
+    --thead:#232830; --zebra:#1f242a;
+  }
+}
+*{ box-sizing:border-box; }
+html{ background:var(--bg); }
+body{
+  margin:0; padding:32px 16px 64px; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+  line-height:1.72; letter-spacing:0; word-break:keep-all;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{ max-width:1060px; margin:0 auto; }
+
+/* ── header ───────────────────────────── */
+header{ margin-bottom:34px; }
+.kicker{
+  display:inline-block; font-size:12px; font-weight:700; letter-spacing:.06em;
+  color:var(--accent); background:var(--accent-soft);
+  padding:5px 11px; border-radius:99px; margin-bottom:14px;
+}
+h1{ font-size:29px; line-height:1.42; margin:0 0 12px; letter-spacing:-.02em; }
+.lede{ font-size:16px; color:var(--muted); margin:0; max-width:74ch; }
+.meta{ margin-top:16px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }
+
+/* ── sections ─────────────────────────── */
+section{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:26px 28px; margin-bottom:22px;
+}
+h2{
+  font-size:20px; margin:0 0 6px; letter-spacing:-.015em; line-height:1.45;
+  display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+}
+h2 .no{
+  font-size:13px; font-weight:700; color:var(--accent);
+  background:var(--accent-soft); border-radius:8px; padding:3px 9px; flex:none;
+}
+h3{ font-size:16px; margin:26px 0 8px; letter-spacing:-.01em; }
+h3:first-of-type{ margin-top:18px; }
+.sub{ color:var(--muted); font-size:14px; margin:0 0 18px; }
+p{ margin:0 0 12px; }
+ul{ margin:0 0 12px; padding-left:20px; }
+li{ margin-bottom:7px; }
+li:last-child{ margin-bottom:0; }
+strong{ font-weight:700; }
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em;
+  background:var(--accent-soft); color:var(--accent); padding:1px 5px; border-radius:5px;
+}
+
+/* ── tables ───────────────────────────── */
+.scrollhint{ font-size:12.5px; color:var(--muted); margin:0 0 7px; }
+.tablewrap{
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  border:1px solid var(--line); border-radius:12px; margin-bottom:18px;
+}
+table{ border-collapse:collapse; width:100%; font-size:14.5px; }
+table.big{ min-width:760px; }
+table.wide{ min-width:900px; }
+th,td{ padding:11px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+thead th{
+  background:var(--thead); font-size:13px; font-weight:700; color:var(--muted);
+  letter-spacing:.02em; white-space:nowrap; border-bottom:1px solid var(--line);
+}
+tbody tr:nth-child(even){ background:var(--zebra); }
+tbody tr:last-child td{ border-bottom:none; }
+td.num,th.num{ text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums; }
+td.tight{ white-space:nowrap; }
+
+/* ── callouts ─────────────────────────── */
+.note,.warnbox,.dangerbox{
+  border-radius:10px; padding:14px 17px; margin:16px 0; font-size:14.5px;
+}
+.note{ background:var(--accent-soft); border-left:4px solid var(--accent); }
+.warnbox{ background:var(--warn-soft); border-left:4px solid var(--warn); }
+.dangerbox{ background:var(--danger-soft); border-left:4px solid var(--danger); }
+.note p:last-child,.warnbox p:last-child,.dangerbox p:last-child{ margin-bottom:0; }
+.note .lbl,.warnbox .lbl,.dangerbox .lbl{
+  display:block; font-size:12px; font-weight:700; letter-spacing:.05em; margin-bottom:5px;
+}
+.note .lbl{ color:var(--accent); }
+.warnbox .lbl{ color:var(--warn); }
+.dangerbox .lbl{ color:var(--danger); }
+
+/* ── chips / stats ────────────────────── */
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+.chip{
+  font-size:12.5px; border:1px solid var(--line); border-radius:99px;
+  padding:5px 12px; color:var(--muted); background:var(--bg);
+}
+.chip b{ color:var(--text); font-variant-numeric:tabular-nums; }
+
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0 4px; }
+.grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:16px 0 4px; }
+.card{
+  background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:16px 18px;
+}
+.card .t{ font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px; letter-spacing:.02em; }
+.card .v{ font-size:24px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.3; }
+.card .d{ font-size:13px; color:var(--muted); margin-top:5px; line-height:1.6; }
+
+/* ── steps ────────────────────────────── */
+.step{ display:flex; gap:14px; padding:15px 0; border-top:1px solid var(--line); }
+.step:first-of-type{ border-top:none; padding-top:6px; }
+.badge{
+  flex:none; width:30px; height:30px; border-radius:9px;
+  background:var(--accent); color:#fff; font-size:14px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; margin-top:3px;
+}
+@media (prefers-color-scheme: dark){ .badge{ color:#0d1f1b; } }
+.step .body{ min-width:0; }
+.step .body h4{ font-size:15.5px; margin:0 0 5px; letter-spacing:-.01em; }
+.step .body p{ font-size:14.5px; margin:0 0 8px; }
+.step .body p:last-child{ margin-bottom:0; }
+
+/* ── source tag ───────────────────────── */
+.tag{
+  display:inline-block; font-size:11.5px; font-weight:700; border-radius:6px;
+  padding:2px 7px; vertical-align:1px; white-space:nowrap;
+}
+.tag.est{ background:var(--warn-soft); color:var(--warn); }
+.tag.ven{ background:var(--blue-soft); color:var(--blue); }
+.tag.kr{ background:var(--accent-soft); color:var(--accent); }
+
+/* ── citations / footer ───────────────── */
+a{ color:var(--accent); }
+a.cite{
+  font-size:11px; font-weight:700; text-decoration:none; vertical-align:super;
+  padding:0 1px; line-height:1;
+}
+footer{
+  border-top:1px solid var(--line); margin-top:34px; padding-top:22px;
+  font-size:13.5px; color:var(--muted);
+}
+footer h2{ font-size:16px; color:var(--text); margin-bottom:12px; }
+footer ol{ padding-left:22px; margin:0 0 16px; }
+footer li{ margin-bottom:8px; line-height:1.6; word-break:break-all; }
+footer .disc{ font-size:12.5px; line-height:1.65; border-top:1px solid var(--line); padding-top:14px; }
+
+/* ── responsive ───────────────────────── */
+@media (max-width:820px){
+  .grid2,.grid3{ grid-template-columns:1fr; }
+  h1{ font-size:25px; }
+  section{ padding:22px 20px; }
+}
+@media (max-width:600px){
+  body{ padding:20px 12px 48px; }
+  h1{ font-size:23px; line-height:1.4; }
+  .lede{ font-size:15px; }
+  h2{ font-size:18px; }
+  section,.card{ padding:16px; }
+  table{ font-size:13px; }
+  th,td{ padding:9px 11px; }
+  .card .v{ font-size:21px; }
+}
+
+/* ── print ────────────────────────────── */
+@media print{
+  body{ background:#fff; color:#000; padding:0; font-size:10.5pt; line-height:1.55; }
+  .wrap{ max-width:none; }
+  section{ border:1px solid #ccc; padding:14px 16px; margin-bottom:12px; }
+  .tablewrap,section,.card,.step{ break-inside:avoid; }
+  table.big,table.wide{ min-width:0; font-size:9pt; }
+  .scrollhint{ display:none; }
+  h1{ font-size:18pt; }
+  h2{ font-size:13pt; }
+  a{ color:#000; text-decoration:none; }
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="kicker">건설 · 데이터센터 · OSC</span>
+  <h1>데이터센터 OSC 공법 — 어디에 어떻게 적용되고 있고,<br>누가 그 판을 쥐고 있나</h1>
+  <p class="lede">
+    2025~2026년을 기점으로 데이터센터의 탈현장 건설(Off-Site Construction)은 <strong>선택지에서 표준으로</strong> 넘어갔습니다.
+    다만 경쟁의 축은 건물 골조가 아니라 <strong>전력·냉각 설비 모듈</strong>에 있습니다.
+    적용 계층, 실측 효과, 필수 기술 6가지, 그리고 국내외 관련 기업을 정리했습니다.
+  </p>
+  <p class="meta">작성일 2026년 8월 6일 · 수치는 출처별로 구분해 표기했으며, 서로 다른 출처의 값은 합산하지 않았습니다.</p>
+</header>
+
+<!-- ══════════ 1 ══════════ -->
+<section>
+  <h2><span class="no">01</span> 어디에 적용되고 있나 — 적용 계층 4단계</h2>
+  <p class="sub">데이터센터 OSC는 건물을 통째로 공장에서 만드는 방식이 아닙니다. 계층별로 쪼개서 적용하며, 계층이 아래로 내려갈수록 최근에 열린 영역입니다.</p>
+
+  <p class="scrollhint">← 표를 좌우로 밀어서 보세요</p>
+  <div class="tablewrap">
+    <table class="big">
+      <thead>
+        <tr>
+          <th style="width:15%">계층</th>
+          <th style="width:42%">무엇을 공장에서 만드나</th>
+          <th>대표 사례 · 제품</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>외피 (Shell)</strong></td>
+          <td>PC(프리캐스트) 패널, 경량 텐트형 구조체</td>
+          <td>Meta Prometheus(오하이오 뉴올버니), Nebius 뉴저지 캠퍼스, Crusoe 프리팹 금속패널</td>
+        </tr>
+        <tr>
+          <td><strong>전력</strong></td>
+          <td>e-house, 파워 스키드, 모듈러 변전소, UPS·배터리실</td>
+          <td>Flex/Anord Mardix, Eaton, Celestica MEB</td>
+        </tr>
+        <tr>
+          <td><strong>냉각</strong></td>
+          <td>CDU 스키드, 열배출(heat rejection) 어셈블리, 액냉 배관 스키드</td>
+          <td>Airedale by Modine 2MW급 CDU, Schneider 액냉 대응 프리팹 라인</td>
+        </tr>
+        <tr>
+          <td><strong>화이트스페이스</strong></td>
+          <td>랙·전원·케이블·소방·조명까지 통합한 데이터홀 스키드 / Pod</td>
+          <td><strong>AWS Project Houdini</strong>, Compass × Schneider EcoStruxure Pod</td>
+        </tr>
+        <tr>
+          <td><strong>시설 전체</strong></td>
+          <td>12.5MW 단위 표준 블록, 1MW급 컨테이너</td>
+          <td>Vertiv OneCore · MegaMod, Crusoe Spark</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    가장 최근의 변화는 표의 아래 두 줄입니다. 예전에는 전력·냉각 설비만 스키드로 빼는 정도였지만,
+    지금은 <strong>서버가 들어갈 공간(화이트스페이스) 자체를 공장에서 만들어 트레일러로 실어오는</strong> 단계까지 와 있습니다.
+  </p>
+
+  <div class="note">
+    <span class="lbl">대표 사례 — AWS Project Houdini</span>
+    <p>
+      약 <strong>45피트(≈13.7m)</strong> 길이 스키드에 랙·전원·케이블·조명·소방·보안을 미리 설치해 더블 트레일러로 운송하고,
+      현장에서는 내려놓고 연결만 합니다. 서버 투입 준비 기간이 <strong>최대 15주 → 2~3주</strong>로 줄고,
+      모듈당 현장 전기공사 <strong>5만 시간 이상</strong>이 사라집니다.
+      설계 파트너는 Cupertino Electric, 생산 거점은 캔자스 토피카 · 텍사스 휴스턴 · 유타 솔트레이크시티입니다.<a class="cite" href="#r1">1</a><a class="cite" href="#r2">2</a>
+    </p>
+  </div>
+</section>
+
+<!-- ══════════ 2 ══════════ -->
+<section>
+  <h2><span class="no">02</span> 효과 수치 — 출처를 구분해서</h2>
+  <p class="sub">국내 언론에 도는 “공기 36% 단축·비용 8% 절감”은 전부 SemiAnalysis 한 개 출처의 재인용입니다. 벤더 발표 수치와는 성격이 다르므로 아래와 같이 나눠 표기합니다.</p>
+
+  <h3>SemiAnalysis 「The Wild Wild West Of LEGO Datacenters」(2026) <span class="tag est">자체 추정</span></h3>
+  <div class="grid3">
+    <div class="card">
+      <div class="t">공기</div>
+      <div class="v">약 36% ↓</div>
+      <div class="d">50MW 액냉 홀 기준 18~24개월 → 12~18개월 (7~9개월 단축)</div>
+    </div>
+    <div class="card">
+      <div class="t">전체 CapEx</div>
+      <div class="v">약 8% ↓</div>
+      <div class="d">MW당 약 $14.6M → 약 $13.5M</div>
+    </div>
+    <div class="card">
+      <div class="t">현장 인시</div>
+      <div class="v">약 63% ↓</div>
+      <div class="d">MW당 12,000 → 4,500시간. 면허 전기공 시간은 약 85% 감소</div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip">조기 가동 가치 <b>50MW 홀에서 8개월 조기화 시 약 2억 달러</b> (MW당 ~$4M)</span>
+    <span class="chip">추적 규모 <b>61GW 이상 · 1,000개 이상 사이트</b></span>
+    <span class="chip">2028년 말 가동 용량의 <b>30% 이상</b> 전망</span>
+  </div>
+
+  <h3>벤더 발표 수치 <span class="tag ven">기업 자체 발표</span></h3>
+  <p class="scrollhint">← 표를 좌우로 밀어서 보세요</p>
+  <div class="tablewrap">
+    <table class="big">
+      <thead>
+        <tr><th style="width:26%">출처</th><th style="width:32%">대상</th><th>발표 효과</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="tight">Compass × Schneider</td><td>EcoStruxure Pod (화이트스페이스)</td><td>매출 개시 시점 <strong>최대 3개월</strong> 조기화</td></tr>
+        <tr><td class="tight">Vertiv 백서</td><td>하이퍼스케일 하이브리드 프리팹 설계</td><td>기존 대비 <strong>연면적 30% 축소</strong>, 공기 최대 절반</td></tr>
+        <tr><td class="tight">Flex / Anord Mardix</td><td>모듈러 전력 솔루션</td><td>M&amp;E 설치 사이클 <strong>5.5개월 → 2.5개월</strong>, MW당 비용 약 5% 절감</td></tr>
+        <tr><td class="tight">Vertiv SmartRun</td><td>전력분배 + 액냉 배관 통합 천장 모듈</td><td>설치 시간 <strong>최대 7배</strong> 단축</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warnbox">
+    <span class="lbl">수치 해석 시 주의</span>
+    <p>
+      SemiAnalysis 수치는 유료 리포트의 <strong>자체 추정치이며 제3자 검증 자료가 없습니다.</strong>
+      벤더 수치는 각각 대상 범위(설치 공정만 / 전체 공기 / 연면적)가 달라
+      <strong>서로 더하거나 SemiAnalysis 수치와 합산할 수 없습니다.</strong>
+      여기서는 어느 쪽도 대푯값으로 고르지 않고 출처별로 병기했습니다.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════ 3 ══════════ -->
+<section>
+  <h2><span class="no">03</span> 잘 적용하려면 꼭 필요한 기술 6가지</h2>
+  <p class="sub">공장에서 만든다는 것 자체는 기술이 아닙니다. 아래 여섯 가지가 갖춰졌을 때만 앞 장의 효과가 실제로 나옵니다.</p>
+
+  <div class="step">
+    <div class="badge">1</div>
+    <div class="body">
+      <h4>DfMA와 “kit of parts” 표준화</h4>
+      <p>
+        반복 단위를 정의하고 인터페이스(전기 커넥터, 배관 커플링, 하중점)를 규격화하는 것이 사실상 전부입니다.
+        Compass CEO가 강조한 지점도 여기입니다.<a class="cite" href="#r3">3</a>
+        뒤집어 말하면 <strong>설계를 아주 이른 시점에 동결(design freeze)</strong>해야 하고,
+        이후 장비 교체나 레이아웃 변경이 사실상 불가능해집니다 — OSC의 최대 약점입니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">2</div>
+    <div class="body">
+      <h4>액체냉각 인터페이스</h4>
+      <p>
+        AI 랙 밀도(100kW+) 때문에 기술수 루프(technical water loop), CDU, 매니폴드, 후면도어 열교환기(RDHx)가
+        모듈에 통합돼 있어야 합니다. <strong>공장에서 배관 누수시험까지 끝내고 나오는지</strong>가 품질을 가릅니다.
+        Airedale by Modine의 2MW급 스키드 CDU는 현장에서 배관 2개 + 전원 1개만 연결하면 되는 형태입니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">3</div>
+    <div class="body">
+      <h4>전력 아키텍처의 모듈화</h4>
+      <p>
+        파워 스키드(변압기 + UPS + 스위치기어를 한 플랫폼에) → e-house(전체 전기실 구조체) → 모듈러 변전소로 올라가는 계층 구조입니다.<a class="cite" href="#r4">4</a>
+        전기공 인력이 데이터센터 공사 인시의 <strong>30~40%</strong>를 차지하고
+        <strong>2027년경 텍사스·오하이오에서 공급 부족</strong>이 예상되기 때문에, 이 부분을 공장으로 옮기는 것이 경제성의 핵심입니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">4</div>
+    <div class="body">
+      <h4>커미셔닝 압축 — 현재 최대 병목</h4>
+      <p>
+        공장 FAT를 아무리 충실히 해도 <strong>사이트 통합 커미셔닝(Level 2~5)은 3~8개월</strong>이 걸리고 병렬화가 되지 않습니다.
+        모든 에너지원이 현장에서만 합쳐지기 때문입니다.
+        SemiAnalysis가 “모듈러 사이클에서 가장 큰 미해결 구간”으로 지목한 부분입니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">5</div>
+    <div class="body">
+      <h4>초중량물 운송 · 인허가</h4>
+      <p>
+        폭 16피트를 넘으면 <strong>superload 허가(주당 7~21일)</strong>, 교량 구조검토, 호송 제한이 붙습니다.
+        미국은 주(州)마다 기준이 달라 경로 설계가 프로젝트 일정을 좌우합니다.
+        고가 AI 랙을 한 트레일러에 몇 대까지 실을 수 있는지는 보험이 제한하기도 합니다.
+        결국 <strong>모듈 크기는 기술이 아니라 도로가 정합니다.</strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">6</div>
+    <div class="body">
+      <h4>디지털트윈 · 시뮬레이션 기반 사전검증</h4>
+      <p>
+        NVIDIA <strong>Omniverse DSX 블루프린트</strong>와 Vera Rubin DSX 레퍼런스 아키텍처에
+        Vertiv가 시뮬레이션 가능한 전력·냉각 디지털 자산과 검증된 인터페이스를 제공하는 방식입니다(2026년 3월 발표).<a class="cite" href="#r5">5</a>
+        물리 모듈을 만들기 전에 가상에서 맞춰보는 것이 표준이 되는 중입니다.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 4 ══════════ -->
+<section>
+  <h2><span class="no">04</span> 주목할 기업 — 글로벌</h2>
+  <p class="sub">건설사가 아니라 <strong>설비 모듈 벤더</strong>가 실질적 승자 그룹입니다. 발주처는 이들의 생산 슬롯을 확보하는 것이 곧 일정 확보입니다.</p>
+
+  <p class="scrollhint">← 표를 좌우로 밀어서 보세요</p>
+  <div class="tablewrap">
+    <table class="wide">
+      <thead>
+        <tr>
+          <th style="width:17%">기업</th>
+          <th style="width:24%">제품 · 포지션</th>
+          <th>확인된 사실</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Vertiv</strong></td>
+          <td>MegaMod(랙+전력+냉각 일체), OneCore(12.5MW 표준 블록), SmartRun</td>
+          <td>Hut 8이 코퍼스크리스티 Beacon Point 캠퍼스(704MW IT 임대)에 OneCore를 통째로 채택. 단 <strong>리드타임 12개월 이상</strong>에 대형 프로젝트 우선 배정</td>
+        </tr>
+        <tr>
+          <td><strong>Schneider Electric</strong></td>
+          <td>EcoStruxure Pod, Easy Modular</td>
+          <td>Compass Datacenters에 2025년 가을 첫 납품. 2025년 AI 대응 액냉 프리팹 라인 신설</td>
+        </tr>
+        <tr>
+          <td><strong>Flex / Anord Mardix</strong></td>
+          <td>파워 팟 · 스키드, CrownPod</td>
+          <td>M&amp;E 설치 사이클 5.5 → 2.5개월 압축 주장</td>
+        </tr>
+        <tr>
+          <td><strong>Airedale by Modine</strong></td>
+          <td>스키드형 CDU</td>
+          <td>2MW급 프리팹 유닛, 현장 연결부 최소화</td>
+        </tr>
+        <tr>
+          <td><strong>Eaton · PCX · Celestica</strong></td>
+          <td>스키드 · 모듈러 전기동(MEB)</td>
+          <td>전력 병목 구간을 공장으로 옮기는 포지션</td>
+        </tr>
+        <tr>
+          <td><strong>Comfort Systems USA</strong></td>
+          <td>프리팹 기계·전기 시공</td>
+          <td>FY26 1분기 매출 <strong>20억 달러(전년 대비 +56.5%)</strong>, 데이터센터 건설·프리팹이 대부분. 일부 공장 3교대 가동 — 프리팹 수혜의 실증</td>
+        </tr>
+        <tr>
+          <td><strong>Crusoe</strong></td>
+          <td>Spark(1MW급 컨테이너) — 자체 제조 수직계열화</td>
+          <td>Easter-Owens 인수, 콜로라도 브라이턴 Spark 공장. 프리팹 금속패널 외피는 8주 이내 설치</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ 5 ══════════ -->
+<section>
+  <h2><span class="no">05</span> 주목할 기업 — 국내 <span class="tag kr">한국</span></h2>
+  <p class="sub">국내는 아직 설비 스키드 수준이 대부분입니다. 다만 전력기기와 클린룸 계열에서 <strong>“모듈 안에 들어갈 알맹이”</strong>를 공급하는 포지션이 강합니다.</p>
+
+  <h3>건설 · 개발</h3>
+  <ul>
+    <li>
+      <strong>삼성물산 + 삼성SDS</strong> — 춘천 칠전동 도시첨단산업단지 <strong>모듈러 AI 데이터센터</strong>.
+      약 <strong>600억 원</strong>, 초기 <strong>2.4MW</strong>, 건축면적 <strong>1,646㎡</strong>,
+      <strong>2026년 8월 착공 → 2028년 하반기 준공</strong> 목표.
+      시공 삼성물산 / 운영 삼성SDS. 수요에 맞춰 단계적으로 증설하는 구조로,
+      국내에서 모듈러를 전면에 내세운 드문 사례입니다. 삼성물산은 액침냉각도 자체 개발 중입니다.<a class="cite" href="#r6">6</a>
+    </li>
+    <li>
+      <strong>삼성중공업</strong> — <strong>부유식 데이터센터(FDC)</strong>.
+      50MW급에 대해 미국 ABS · 영국 LR 선급의 <strong>개념설계 인증(AiP)</strong> 획득, DCW 2026(워싱턴 D.C.)에서 공개.
+      조선소의 설계–제작–설비통합 동시수행 프로세스를 그대로 적용하는, OSC의 가장 극단적 형태입니다.<a class="cite" href="#r7">7</a>
+    </li>
+    <li>
+      <strong>GS건설</strong> — 2020년 유럽 모듈러 업체 2곳 인수로 프리팹 진입, 자회사 <strong>디씨브릿지</strong>로 데이터센터 개발·운영 확장.
+      모듈러 역량과 DC 사업이 한 회사 안에 모두 있는 국내 유일한 조합입니다.<a class="cite" href="#r8">8</a>
+    </li>
+    <li>
+      <strong>현대엔지니어링 · 포스코A&amp;C</strong> — 고층 모듈러 실적(용인영덕 13층, 광양기가타운 12층).
+      아직 주택 중심이지만 기술 베이스는 전용 가능합니다.
+    </li>
+  </ul>
+
+  <h3>전력기기 — “모듈 안의 알맹이”</h3>
+  <p class="scrollhint">← 표를 좌우로 밀어서 보세요</p>
+  <div class="tablewrap">
+    <table class="big">
+      <thead>
+        <tr><th style="width:20%">기업</th><th>데이터센터 관련 확인 사실</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>HD현대일렉트릭</strong></td>
+          <td>북미 빅테크 데이터센터에 최대 <strong>1조 1,212억 원</strong> 규모 전력기기 공급. 2026년 수주 목표 <strong>42억 2,200만 달러</strong>, 매출 목표 4조 3,500억 원<a class="cite" href="#r9">9</a></td>
+        </tr>
+        <tr>
+          <td><strong>LS일렉트릭</strong></td>
+          <td>북미 AI 데이터센터 변압기 <strong>1,100억 원</strong>, 마이크로그리드 배전 <strong>4,600만 달러</strong> 수주. 천안에 세계 최초 100% 직류 배전 공장 ‘DC팩토리’ 준공. 2030년 해외 매출 비중 70% 목표<a class="cite" href="#r10">10</a></td>
+        </tr>
+        <tr>
+          <td><strong>효성중공업</strong></td>
+          <td>인도 CtrlS의 초대형 데이터센터 프로젝트 참여(단지 소요 전력 600MW 추정)<a class="cite" href="#r11">11</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>냉각</h3>
+  <p>
+    <strong>케이엔솔</strong>(스페인 Submer와 협력, 국내 액침냉각), <strong>GST</strong>, <strong>신성이엔지</strong>.<a class="cite" href="#r12">12</a>
+    셋 다 반도체 클린룸 · 2차전지 드라이룸에서 넘어온 구조라
+    <strong>공장 제작 + 현장 조립 경험이 원래 있다</strong>는 점이 OSC 맥락에서의 강점입니다.
+  </p>
+</section>
+
+<!-- ══════════ 6 ══════════ -->
+<section>
+  <h2><span class="no">06</span> 검토 시 반드시 감안할 점</h2>
+
+  <div class="dangerbox">
+    <span class="lbl">품질 이슈가 실제로 보고되고 있음</span>
+    <p>
+      최근 운영사 피드백에서 모듈러 솔루션의 <strong>신뢰성 문제와 성능 미달</strong>로 현장 재작업이 발생,
+      속도 이점이 상쇄되고 장비 손상 위험까지 생긴 사례가 지적됐습니다.
+      “공장에서 만들면 품질이 좋다”는 전제가 아직 무조건 성립하지는 않습니다.
+    </p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="t">이중 마진</div>
+      <div class="d">모듈 벤더 마진이 시공 통합사 마진 위에 얹혀 CapEx 절감분을 일부 잠식합니다. OEM이 현장 시공까지 통합하지 않으면 8% 절감이 그대로 나오지 않습니다.</div>
+    </div>
+    <div class="card">
+      <div class="t">설계 동결 리스크</div>
+      <div class="d">현장 시공과 달리 엔지니어링 결정을 이른 시점에 확정해야 하며, 제조가 시작되면 장비 대체·레이아웃 변경이 막힙니다.</div>
+    </div>
+    <div class="card">
+      <div class="t">OEM 생산능력 제약</div>
+      <div class="d">Vertiv 등은 리드타임 12개월 이상에 대형 프로젝트 우선 배정. 중소 규모 발주처는 시스템 통합사를 거쳐야 합니다.</div>
+    </div>
+    <div class="card">
+      <div class="t">국내 성숙도</div>
+      <div class="d">화이트스페이스 모듈까지 간 국내 사례는 아직 없습니다. 춘천 프로젝트(2028년 하반기 준공 목표)가 사실상 첫 검증대가 될 가능성이 높습니다.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h2>출처</h2>
+  <ol>
+    <li id="r1">SemiAnalysis, <em>The Wild Wild West Of LEGO Datacenters</em> (2026) — https://newsletter.semianalysis.com/p/the-wild-wild-west-of-lego-datacenters</li>
+    <li id="r2">DatacenterDynamics, <em>AWS launches “Project Houdini” to speed up data center construction</em> — https://www.datacenterdynamics.com/en/news/aws-launches-project-houdini-to-speed-up-data-center-construction-report/</li>
+    <li id="r3">Compass Datacenters × Schneider Electric 보도자료, <em>Prefabricated White Space Module</em> (2025-09-09) — https://www.compassdatacenters.com/news/compass-and-schneider-electric-announce-prefabricated-white-space-module-to-accelerate-data-center-delivery-timelines/</li>
+    <li id="r4">Celestica, <em>Solving the AI Power Constraint Challenge with Modular Electrical Buildings</em> — https://www.celestica.com/blog/article/solving-the-ai-power-constraint-challenge-with-modular-electrical-buildings</li>
+    <li id="r5">Vertiv, <em>Vertiv brings converged physical infrastructure to NVIDIA Vera Rubin DSX AI factories</em> (2026-03) — https://www.vertiv.com/en-us/about/news-and-insights/corporate-news/2026/vertiv-brings-converged-physical-infrastructure-to-nvidia-vera-rubin-dsx-ai-factories/</li>
+    <li id="r6">산업경제, 삼성물산·삼성SDS 춘천 모듈러 AI 데이터센터 — http://sateconomy.co.kr/news/view/1065589855673642</li>
+    <li id="r7">머니투데이, 삼성중공업 부유식 데이터센터 개념설계 인증 (2026-04-24) — https://www.mt.co.kr/industry/2026/04/24/2026042408344982850</li>
+    <li id="r8">포인트데일리, <em>[K-건설 신사업③] “현장 대신 공장”…GS건설의 프리패브 전략</em> — https://www.pointdaily.co.kr/news/articleView.html?idxno=304967</li>
+    <li id="r9">ZDNet Korea, 빅테크 수주 잭팟 지속…HD현대일렉, 데이터센터향 사업 확대 예고 (2026-07-28) — https://zdnet.co.kr/view/?no=20260728161506</li>
+    <li id="r10">뉴스포스트, “데이터센터 집중” LS일렉트릭, ‘수출 비중 70%’ 조기 달성할까 — https://www.newspost.kr/news/articleView.html?idxno=212542</li>
+    <li id="r11">헤럴드경제, 효성重, 인도 초대형 데이터센터에 전력기기 공급 — https://biz.heraldcorp.com/article/10802065</li>
+    <li id="r12">더벨, 케이엔솔 액침냉각 (2025-09-25) — https://m.thebell.co.kr/m/newsview.asp?svccode=04&amp;newskey=202509251747366960104418</li>
+    <li>Vertiv, <em>Prefab Hybrid Design</em> 백서 (PDF) — https://www.vertiv.com/4ad5e2/globalassets/documents/white-papers/vertiv-prefab-hybrid-design-white-paper-wp-en-na-sl-71025-web_371373_0.pdf</li>
+    <li>Flex, <em>Modular power pods and skids for data centers</em> — https://flex.com/resources/modular-power-pods-and-skids-for-data-centers</li>
+  </ol>
+  <p class="disc">
+    본 문서는 2026년 8월 6일 시점의 공개 자료를 정리한 산업 동향 요약이며, 투자 판단이나 시공 계획의 근거로 그대로 사용하기 위한 자료가 아닙니다.
+    특히 SemiAnalysis의 공기·비용 수치는 유료 리포트의 자체 추정치로 제3자 검증이 없으며, 벤더 발표 수치는 각 기업의 자체 주장입니다.
+    두 계열의 수치는 대상 범위가 달라 합산할 수 없으므로 출처별로 분리해 표기했습니다.
+  </p>
+</footer>
+
+</div>

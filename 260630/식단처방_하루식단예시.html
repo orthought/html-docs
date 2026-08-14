@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이상지질혈증 환자 식단 처방 — 하루 섭취량 및 식단 예시</title>
+<style>
+  :root{
+    --bg:#f5f7f9; --card:#fff; --text:#1a1d21; --muted:#5c6570; --line:#e2e7ec;
+    --accent:#0f6e5c; --accent-soft:#e6f2ef;
+    --p1:#1d5fa8; --p1-soft:#e9f0fa;
+    --p2:#8a4b9c; --p2-soft:#f5ecf8;
+    --warn:#b3541e; --warn-soft:#fdf1e7;
+    --danger:#a32c2c; --danger-soft:#fbecec;
+    --hi:#fff4cc;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131619; --card:#1b1f23; --text:#e8eaed; --muted:#a3acb6; --line:#2b3137;
+      --accent:#4fbfa5; --accent-soft:#16302b;
+      --p1:#6fa8e8; --p1-soft:#16263a;
+      --p2:#c393d6; --p2-soft:#2a1c33;
+      --warn:#e09256; --warn-soft:#33241a;
+      --danger:#e97b7b; --danger-soft:#331b1b;
+      --hi:#3d3417;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 16px 72px;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    line-height:1.72;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto}
+
+  .kicker{font-size:12.5px;letter-spacing:.05em;color:var(--accent);font-weight:700;text-transform:uppercase}
+  h1{font-size:28px;line-height:1.35;margin:8px 0 8px;letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 6px}
+  .srcline{font-size:13px;color:var(--muted);margin-top:14px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+  .srcline b{color:var(--text)}
+
+  .step{margin-top:42px}
+  .step-no{display:inline-block;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;
+    padding:2px 11px;border-radius:999px;margin-bottom:8px;letter-spacing:.03em}
+  h2{font-size:22px;margin:4px 0 6px;letter-spacing:-.015em}
+  h2 + .sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+  h3{font-size:17px;margin:26px 0 10px}
+  h4{font-size:15px;margin:20px 0 8px;color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px 0}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
+    border-radius:12px;background:var(--card);margin:14px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{background:var(--bg);font-size:12.5px;white-space:nowrap;letter-spacing:.01em}
+  tbody tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .colhi{background:var(--hi)}
+  th.colhi{background:var(--hi);font-weight:800}
+  .fg{font-weight:700;white-space:nowrap}
+  .ex{color:var(--muted);font-size:12.5px;line-height:1.5}
+  table.big{min-width:1080px}
+  table.menu{min-width:620px}
+  table.macro{min-width:560px}
+
+  .scrollhint{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+
+  .note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;
+    border-radius:0 9px 9px 0;margin:16px 0;font-size:14.5px}
+  .note b{color:var(--accent)}
+  .warnbox{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;
+    border-radius:0 9px 9px 0;margin:16px 0;font-size:14.5px}
+  .warnbox b{color:var(--warn)}
+  .dangerbox{border-left:3px solid var(--danger);background:var(--danger-soft);padding:12px 16px;
+    border-radius:0 9px 9px 0;margin:16px 0;font-size:14.5px}
+  .dangerbox b{color:var(--danger)}
+
+  section.pt{border-radius:14px;border:1px solid var(--line);background:var(--card);padding:22px 24px;margin:20px 0}
+  section.pt.a{border-top:4px solid var(--p1)}
+  section.pt.b{border-top:4px solid var(--p2)}
+  .badge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px}
+  .a .badge{background:var(--p1-soft);color:var(--p1)}
+  .b .badge{background:var(--p2-soft);color:var(--p2)}
+  .pt h3{margin:10px 0 2px;font-size:19px}
+  .ptmeta{color:var(--muted);font-size:14px;margin:0 0 4px}
+  .kcal{font-size:15px;font-weight:700;margin:10px 0 0}
+  .a .kcal{color:var(--p1)} .b .kcal{color:var(--p2)}
+
+  .tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:5px;
+    margin-right:5px;vertical-align:1px;letter-spacing:.02em}
+  .tag.us{background:var(--p1-soft);color:var(--p1)}
+  .tag.kr{background:var(--accent-soft);color:var(--accent)}
+
+  .meal{font-weight:700;white-space:nowrap}
+  .tally{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:12.5px;padding:4px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+  .chip b{color:var(--accent)}
+
+  ul{margin:8px 0 0;padding-left:20px} li{margin:6px 0}
+  li::marker{color:var(--muted)}
+  ul.tight li{margin:3px 0}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr}}
+
+  footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  footer a{color:var(--accent)}
+  footer ol{padding-left:20px;margin:8px 0 0}
+
+  @media print{body{background:#fff;padding:0;font-size:10.5pt}.tablewrap,section.pt,.card{break-inside:avoid}}
+  @media (max-width:600px){h1{font-size:23px}section.pt,.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">식이 처방 실무 자료</div>
+  <h1>이상지질혈증 환자 하루 식단 처방<br>— 무엇을, 얼마나, 몇 kcal로</h1>
+  <p class="lead">미국인을 위한 식생활지침(DGA) 2025–2030 + 열량별 1일 섭취횟수표 + 한국지질동맥경화학회 권고 통합<br>
+  <span style="font-size:13.5px">환자 1은 <b>페스코-오보 채식</b>(육류 제외 · 달걀/해산물/유제품 섭취) 기준으로 구성</span></p>
+  <div class="srcline">
+    <b>근거 자료 3종</b> — ① <i>Dietary Guidelines for Americans, 2025–2030</i> (USDA·HHS) ·
+    ② <i>Daily Servings by Calorie Level</i> (DGA 2025–2030 연동 제공량표) ·
+    ③ 한국지질동맥경화학회 「이상지질혈증 예방을 위한 식사요법」
+  </div>
+</header>
+
+<!-- STEP 1 -->
+<div class="step">
+  <span class="step-no">STEP 1</span>
+  <h2>먼저 하루 목표 열량을 정한다</h2>
+  <p class="sub">DGA는 "필요 열량은 나이·성별·키·체중·활동량에 따라 다르다"고 명시합니다. 모든 식품군 섭취횟수는 이 열량에서 파생됩니다.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>구분</th><th>계산 방법</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td class="fg">유지 열량</td><td>표준체중(kg) × 활동계수<br>좌식 25–30 · 보통 30–35 · 활동적 35–40 kcal/kg</td><td>65세 이상은 낮은 쪽 적용</td></tr>
+      <tr><td class="fg">감량이 필요할 때</td><td>유지 열량 <b>− 500 kcal/일</b></td><td>학회 권고. 주 0.5 kg 감량 속도</td></tr>
+      <tr><td class="fg">감량 목표</td><td>현 체중의 <b>5–10%</b></td><td>이 정도만 줄여도 총콜레스테롤·중성지방 개선</td></tr>
+      <tr><td class="fg">하한선</td><td>남성 1,500 kcal · 여성 1,200 kcal 미만으로 내리지 않음</td><td>근감소·미량영양소 결핍 위험</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="grid2">
+    <section class="pt a" style="margin:0">
+      <span class="badge">환자 1</span>
+      <h3>67세 남성 · 복부비만</h3>
+      <p class="ptmeta">경동맥 죽상경화증, 스타틴+에제티미브, 좌식 생활<br><b>페스코-오보 채식</b>(육류 제외 / 달걀·해산물·유제품 섭취)</p>
+      <p class="kcal">→ 목표 <span style="font-size:20px">1,800 kcal</span>/일</p>
+      <p class="ex" style="margin-top:4px">유지 추정 2,200–2,300 kcal에서 500 kcal 감량. 3개월 후 체중 변화 없으면 1,600 kcal로 하향.</p>
+    </section>
+    <section class="pt b" style="margin:0">
+      <span class="badge">환자 2</span>
+      <h3>68세 여성 · 정상 체중</h3>
+      <p class="ptmeta">고지혈증, 약물 없이 생활습관 교정만, 좌식 생활</p>
+      <p class="kcal">→ 목표 <span style="font-size:20px">1,600 kcal</span>/일</p>
+      <p class="ex" style="margin-top:4px">감량 불필요. 열량은 유지하되 <b>식사의 질</b>을 바꾸는 것이 목표.</p>
+    </section>
+  </div>
+
+  <div class="warnbox">
+    <b>※ 실제 적용 시</b> 환자의 키·체중·신기능·복약을 반영해 조정하십시오. 아래 수치는 위 두 사례를 전제로 한 예시입니다.
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step">
+  <span class="step-no">STEP 2</span>
+  <h2>열량별 1일 식품군 섭취횟수</h2>
+  <p class="sub">DGA 2025–2030 연동 제공량표 원문. 노란색이 두 환자의 해당 열량입니다.</p>
+  <p class="scrollhint">← 표를 좌우로 밀어서 보세요</p>
+
+  <div class="tablewrap">
+  <table class="big">
+    <thead>
+      <tr>
+        <th style="min-width:96px">식품군</th>
+        <th style="min-width:230px">1회 제공량 (serving)</th>
+        <th class="num">1000</th><th class="num">1200</th><th class="num">1400</th>
+        <th class="num colhi">1600</th><th class="num colhi">1800</th><th class="num">2000</th>
+        <th class="num">2200</th><th class="num">2400</th><th class="num">2600</th>
+        <th class="num">2800</th><th class="num">3000</th><th class="num">3200</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="fg">단백질 식품</td>
+        <td class="ex">익힌 고기·가금류·해산물 3 oz(85 g) · 달걀 1개 · 콩/완두/렌틸 ½컵 · 견과나 씨앗 1 oz(28 g) · 견과·씨앗 버터 2 Tbsp · 대두 3 oz</td>
+        <td class="num">1–1½</td><td class="num">1½–2</td><td class="num">2–2½</td>
+        <td class="num colhi">2½–3½</td><td class="num colhi">2½–3½</td><td class="num">3–4</td>
+        <td class="num">3½–4½</td><td class="num">3½–4½</td><td class="num">3½–4½</td>
+        <td class="num">4–5</td><td class="num">4–5</td><td class="num">4–5</td>
+      </tr>
+      <tr>
+        <td class="fg">유제품</td>
+        <td class="ex">우유 1컵 · 요거트 ¾컵 · 치즈 1 oz(28 g)</td>
+        <td class="num">2</td><td class="num">2½</td><td class="num">2½</td>
+        <td class="num colhi">3</td><td class="num colhi">3</td><td class="num">3</td>
+        <td class="num">3</td><td class="num">3</td><td class="num">3</td>
+        <td class="num">3</td><td class="num">3</td><td class="num">3</td>
+      </tr>
+      <tr>
+        <td class="fg">채소</td>
+        <td class="ex">생것 또는 익힌 것 1컵 · 잎채소 2컵</td>
+        <td class="num">1¼</td><td class="num">1¾</td><td class="num">1¾</td>
+        <td class="num colhi">2½</td><td class="num colhi">3</td><td class="num">3</td>
+        <td class="num">3½</td><td class="num">3½</td><td class="num">4¼</td>
+        <td class="num">4¼</td><td class="num">4¾</td><td class="num">4¾</td>
+      </tr>
+      <tr>
+        <td class="fg">과일</td>
+        <td class="ex">생과일 1컵 · 말린 과일 ½컵</td>
+        <td class="num">1</td><td class="num">1</td><td class="num">1½</td>
+        <td class="num colhi">1½</td><td class="num colhi">1½</td><td class="num">2</td>
+        <td class="num">2</td><td class="num">2</td><td class="num">2</td>
+        <td class="num">2½</td><td class="num">2½</td><td class="num">2½</td>
+      </tr>
+      <tr>
+        <td class="fg">통곡물</td>
+        <td class="ex">익힌 귀리·현미·보리·퀴노아·메밀 ½컵 · 빵 1쪽 · 토르티야 1장</td>
+        <td class="num">1–2</td><td class="num">1½–2¾</td><td class="num">1¾–3¼</td>
+        <td class="num colhi">1¾–3¼</td><td class="num colhi">2–4</td><td class="num">2–4</td>
+        <td class="num">2¼–4½</td><td class="num">2¾–5¼</td><td class="num">3–6</td>
+        <td class="num">3¼–6½</td><td class="num">3¼–6½</td><td class="num">3¼–6½</td>
+      </tr>
+      <tr>
+        <td class="fg">건강한 지방</td>
+        <td class="ex">올리브유 또는 버터 1 tsp(5 g)</td>
+        <td class="num">2½</td><td class="num">2½</td><td class="num">2½</td>
+        <td class="num colhi">3½</td><td class="num colhi">4</td><td class="num">4½</td>
+        <td class="num">4½</td><td class="num">5</td><td class="num">5½</td>
+        <td class="num">6</td><td class="num">7</td><td class="num">8</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>표 사용 전제</b> — 모든 식품은 <b>영양밀도가 높은 형태</b>(첨가당·정제탄수화물·화학첨가물이 없거나 최소)여야 하며, 각 식품군 안에서 다양하게 선택해야 합니다. 같은 1회 제공량이라도 열량·영양소 함량이 다르므로 <b>양 조절이 중요</b>합니다. 열량 요구량이 적은 고령자는 더 작은 양이 적절할 수 있습니다.
+  </div>
+
+  <h3>1회 제공량을 한국 음식으로 환산하면</h3>
+  <div class="tablewrap">
+  <table class="menu">
+    <thead><tr><th>식품군</th><th>1회 제공량 = 한국 식단 기준</th><th class="num">≈ kcal</th></tr></thead>
+    <tbody>
+      <tr><td class="fg">단백질</td><td>생선·해산물 85 g(1토막) · 살코기 85 g(탁구공 2개) · <b>달걀 1개</b> · <b>두부 ⅓모(약 90 g)</b> · 콩·렌틸 익힌 것 ½컵 · 견과 28 g · 견과버터 2큰술<br><span class="ex">※ 원문은 "대두 3 oz"를 1회분으로 규정 — 두부 ⅓모가 여기 해당하며, 달걀도 <b>1개가 온전히 1회분</b>입니다(½회분 아님).</span></td><td class="num">80–180</td></tr>
+      <tr><td class="fg">유제품</td><td>우유 200 mL 1팩 · 플레인 요거트 ¾컵(약 170 g) · 치즈 1장 반</td><td class="num">100–150</td></tr>
+      <tr><td class="fg">채소</td><td>익힌 나물 1컵(생것 기준 약 200 g) · 쌈채소·잎채소는 2컵이 1회분 · 김치 ½컵</td><td class="num">25–50</td></tr>
+      <tr><td class="fg">과일</td><td>사과·배 중간 크기 ½–1개 · 귤 2개 · 바나나 1개 · 딸기 1컵</td><td class="num">60–80</td></tr>
+      <tr><td class="fg">통곡물</td><td><b>잡곡밥 ½공기(약 105 g) = 1회분</b> → 밥 1공기(210 g) = 2회분 · 통밀빵 1쪽 · 익힌 귀리 ½컵</td><td class="num">140–150</td></tr>
+      <tr><td class="fg">건강한 지방</td><td>올리브유·들기름·참기름 1작은술(5 mL) · 아몬드 6알 · 아보카도 ⅙개</td><td class="num">40–45</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="ex">※ 밥 환산이 핵심입니다. <b>공기밥 1그릇이 곧 통곡물 2회분</b>이므로, 1,800 kcal에서 통곡물 상한 4회분은 하루 밥 2공기에 해당합니다.</p>
+</div>
+
+<!-- STEP 3 -->
+<div class="step">
+  <span class="step-no">STEP 3</span>
+  <h2>열량을 어떻게 구성할 것인가 (다량영양소 배분)</h2>
+  <p class="sub">항목마다 근거가 다릅니다. <b>출처 열</b>을 확인하고 적용하십시오.</p>
+
+  <div class="tablewrap">
+  <table class="macro">
+    <thead>
+      <tr><th>구성</th><th class="num">비율</th><th class="num">1,800 kcal (환자 1)</th><th class="num">1,600 kcal (환자 2)</th><th style="min-width:150px">근거 출처</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="fg">탄수화물</td><td class="num">55–60%<br><span class="ex">상한 65%</span></td>
+        <td class="num">990–1,080 kcal<br><b>248–270 g</b></td><td class="num">880–960 kcal<br><b>220–240 g</b></td>
+        <td><span class="tag kr">한국</span><span class="ex">학회(65% 이내) + 한국인 영양섭취기준(55–60%)<br><b>DGA에는 탄수화물 비율 기준 자체가 없음</b></span></td>
+      </tr>
+      <tr>
+        <td class="fg">단백질</td><td class="num">15–25%<br><span class="ex">체중당 1.2–1.6 g/kg</span></td>
+        <td class="num">360–400 kcal<br><b>90–100 g</b><br><span class="ex">(70 kg 기준)</span></td><td class="num">290–350 kcal<br><b>72–88 g</b><br><span class="ex">(55 kg 기준)</span></td>
+        <td><span class="tag kr">한국</span><span class="ex">비율(15–25%) — 학회</span><br><span class="tag us">미국</span><span class="ex">g/kg 수치 — DGA</span></td>
+      </tr>
+      <tr>
+        <td class="fg">지방(총)</td><td class="num">20–25%<br><span class="ex">상한 30%</span></td>
+        <td class="num">360–450 kcal<br><b>40–50 g</b></td><td class="num">320–400 kcal<br><b>36–44 g</b></td>
+        <td><span class="tag kr">한국</span><span class="ex">학회(30% 이내) + 영양섭취기준(15–25%)<br>DGA는 총지방 비율 기준 없음</span></td>
+      </tr>
+      <tr style="background:var(--danger-soft)">
+        <td class="fg">└ 포화지방</td><td class="num"><b>&lt; 7%</b></td>
+        <td class="num"><b>&lt; 14 g</b></td><td class="num"><b>&lt; 12 g</b></td>
+        <td><span class="tag kr">한국</span><span class="ex">학회 7% 미만 <b>← 채택</b><br>DGA는 10% 미만(일반 인구 기준)</span></td>
+      </tr>
+      <tr>
+        <td class="fg">└ 트랜스지방</td><td class="num">최소량</td>
+        <td class="num" colspan="2">사실상 0 — 가공유지·마가린·튀김류 회피</td>
+        <td><span class="tag kr">한국</span><span class="ex">학회</span></td>
+      </tr>
+      <tr>
+        <td class="fg">첨가당(단순당)</td><td class="num">≤ 5%</td>
+        <td class="num">≤ 22 g</td><td class="num">≤ 20 g</td>
+        <td><span class="tag kr">한국</span><span class="ex">학회·WHO 5% 이하</span><br><span class="tag us">미국</span><span class="ex">DGA는 <b>한 끼 10 g 이하</b>로 별도 제시 — 병용 권장</span></td>
+      </tr>
+      <tr>
+        <td class="fg">식이섬유</td><td class="num">—</td>
+        <td class="num" colspan="2"><b>25 g 이상/일</b></td>
+        <td><span class="tag kr">한국</span><span class="ex">학회</span></td>
+      </tr>
+      <tr>
+        <td class="fg">나트륨</td><td class="num">—</td>
+        <td class="num" colspan="2"><b>2,300 mg 미만/일</b> (소금 약 5.8 g)</td>
+        <td><span class="tag us">미국</span><span class="ex">DGA(14세 이상)</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>탄수화물 비율에 대한 DGA의 입장</b> — DGA 2025–2030 전문에서 "총열량의 %"로 제시된 수치는 <b>포화지방 10% 미만 단 하나뿐</b>입니다. 탄수화물은 비율 대신 <b>"정제 탄수화물을 대폭 줄이고 식이섬유가 풍부한 통곡물을 우선하라"</b>는 식품 형태 중심으로 규정하고, 양적 통제는 <b>통곡물 2–4회분/일</b> 같은 제공량 단위로만 합니다. 만성질환자에 대해서는 "일부 환자는 <b>저탄수화물 식단</b>에서 더 나은 결과를 얻을 수 있으니 의료진과 상의하라"고만 언급합니다. 따라서 탄수화물 % 목표는 한국 기준을 따를 수밖에 없습니다.
+  </div>
+
+  <div class="dangerbox">
+    <b>미국 지침과 한국 학회 권고가 갈리는 3가지 — 이상지질혈증 환자에겐 한국 기준을 따르십시오</b>
+    <ul class="tight" style="margin-top:8px">
+      <li><b>포화지방:</b> DGA는 총열량의 <b>10% 미만</b>이라고 하지만, 이는 일반 인구 기준입니다. 이상지질혈증 환자는 학회 권고대로 <b>7% 미만</b>을 적용합니다.</li>
+      <li><b>유제품 지방:</b> DGA 2025–2030은 "첨가당 없는 <b>전지방(full-fat) 유제품</b>"을 권장하지만, 포화지방 7% 제한을 지키려면 <b>저지방·무지방 유제품</b>이 현실적입니다. 하루 3회분을 전지방으로 채우면 포화지방만 15 g을 넘깁니다.</li>
+      <li><b>첨가당:</b> DGA는 "<b>한 끼당 첨가당 10 g 이하</b>"라는 실용 기준을 제시합니다. 학회의 총열량 5% 기준과 함께 쓰면 관리가 쉽습니다.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step">
+  <span class="step-no">STEP 4</span>
+  <h2>구체적 하루 식단 예시</h2>
+  <p class="sub">위 섭취횟수와 열량 배분을 실제 한국 식단으로 옮긴 것입니다.</p>
+
+  <!-- 환자 1 -->
+  <section class="pt a">
+    <span class="badge">환자 1 · 1,800 kcal · 페스코-오보 채식</span>
+    <h3>67세 남성 — 감량 + 중성지방 · 음주 관리형</h3>
+    <p class="ptmeta"><b>식이 제한:</b> 닭·소·돼지고기 등 육류 전면 제외 / 달걀·해산물 전종 섭취 / 유제품 섭취</p>
+    <p class="ptmeta">목표 배분: 단백질 3½ · 유제품 3 · 채소 3¼ · 과일 1½ · 통곡물 4 · 지방 4회분</p>
+
+    <div class="note" style="margin-top:14px">
+      <b>이 환자에게는 육류 제외가 오히려 유리합니다</b><br>
+      포화지방 7% 미만(&lt;14 g) 목표에서 가장 큰 부담이 붉은 고기와 가금류 껍질입니다. 이미 이를 먹지 않으므로 목표 달성이 수월하고, 해산물을 먹기 때문에 <b>오메가-3 섭취는 오히려 유리</b>합니다 — 중성지방 관리에 직접적인 이점입니다.<br>
+      따라서 단백질원은 <b>해산물 · 달걀 · 두부/콩류 · 유제품 · 견과</b> 5가지로 회전시킵니다.
+    </div>
+
+    <div class="tablewrap">
+    <table class="menu">
+      <thead><tr><th style="min-width:70px">끼니</th><th>구성</th><th class="num">회분</th><th class="num">kcal</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="meal">아침<br><span class="ex">490</span></td>
+          <td>
+            현미잡곡밥 <b>⅔공기</b>(140 g)<br>
+            <b>달걀찜 또는 반숙 달걀 1개</b> <span class="ex">— 기름 없이 조리</span><br>
+            시금치·콩나물 나물 2종 + 들기름 1작은술<br>
+            애호박·양파 된장국 <span class="ex">(국물은 남기고 건더기 위주)</span><br>
+            저지방우유 200 mL / 김치 소량(30 g)
+          </td>
+          <td class="num">통곡물 1½<br>단백질 1<br>채소 1·지방 1<br>채소 ¼<br>유제품 1</td>
+          <td class="num">200<br>80<br>80<br>30<br>100</td>
+        </tr>
+        <tr>
+          <td class="meal">점심<br><span class="ex">520</span></td>
+          <td>
+            현미잡곡밥 <b>⅔공기</b><br>
+            <b>고등어구이 1토막(85 g)</b> <span class="ex">— 튀기지 말고 굽기·찜</span><br>
+            쌈채소·샐러드 1컵 + 올리브유 2작은술<br>
+            미역국(저염) <span class="ex">— 국물 ⅓만</span>
+          </td>
+          <td class="num">통곡물 1½<br>단백질 1<br>채소 1·지방 2<br>—</td>
+          <td class="num">200<br>170<br>130<br>20</td>
+        </tr>
+        <tr>
+          <td class="meal">간식<br><span class="ex">260</span></td>
+          <td>
+            플레인 그릭요거트 ¾컵 <span class="ex">— 가당 요거트 금지(첨가당 15–20 g)</span><br>
+            무염 견과 15 g(아몬드 10알 + 호두 2알)<br>
+            사과 작은 것 1개
+          </td>
+          <td class="num">유제품 1<br>단백질 ½<br>과일 1</td>
+          <td class="num">100<br>100<br>60</td>
+        </tr>
+        <tr>
+          <td class="meal">저녁<br><span class="ex">540</span></td>
+          <td>
+            현미잡곡밥 <b>½공기</b>(105 g)<br>
+            <b>두부스테이크 ⅓모(90 g)</b> + 올리브유 1작은술<br>
+            <b>새우·오징어 넣은 채소볶음</b> 1컵 <span class="ex">(해산물 40 g — 두부와 합해 단백질 보강)</span><br>
+            키위 1개<br>
+            저지방우유 또는 무가당 두유 200 mL
+          </td>
+          <td class="num">통곡물 1<br>단백질 1·지방 1<br>채소 1<br>과일 ½<br>유제품 1</td>
+          <td class="num">150<br>150<br>90<br>50<br>100</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="tally">
+      <span class="chip">단백질 <b>3½</b>회</span>
+      <span class="chip">유제품 <b>3</b>회</span>
+      <span class="chip">채소 <b>3¼</b>회</span>
+      <span class="chip">과일 <b>1½</b>회</span>
+      <span class="chip">통곡물 <b>4</b>회</span>
+      <span class="chip">지방 <b>4</b>회</span>
+      <span class="chip">합계 <b>≈ 1,810 kcal</b></span>
+    </div>
+
+    <h4>단백질원 요일별 회전 (같은 회분, 재료만 교체)</h4>
+    <div class="tablewrap">
+    <table class="menu">
+      <thead><tr><th style="min-width:60px">요일</th><th>아침</th><th>점심</th><th>저녁</th></tr></thead>
+      <tbody>
+        <tr><td class="fg">월·목</td><td>달걀찜 1개</td><td>고등어구이 85 g</td><td>두부스테이크 ⅓모 + 새우</td></tr>
+        <tr><td class="fg">화·금</td><td>달걀 1개 + 낫토</td><td>연어·삼치구이 85 g</td><td>렌틸·병아리콩 카레 ½컵</td></tr>
+        <tr><td class="fg">수·토</td><td>두부 ⅓모 된장국</td><td>오징어·새우 볶음 85 g</td><td>달걀 2개 + 채소전(기름 최소)</td></tr>
+        <tr><td class="fg">일</td><td>플레인 요거트 + 견과</td><td>흰살생선(대구·명태) 85 g</td><td>콩비지찌개 또는 순두부</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="ex">등푸른 생선(고등어·연어·삼치)은 <b>주 2회 이상</b> 유지 — 오메가-3 확보 목적입니다.</p>
+
+    <div class="dangerbox" style="margin-top:18px">
+      <b>페스코-오보 채식에서 반드시 점검할 3가지 (DGA 채식 항목 근거)</b>
+      <ul class="tight" style="margin-top:8px">
+        <li><b>영양소 결핍 감시</b> — DGA는 "채식은 <b>비타민 D·E, 콜린, 철</b>이 부족해지기 쉽다"고 명시하며, <b>철·비타민 B12·비타민 D·칼슘·요오드</b> 상태를 주기적으로 모니터링하라고 권고합니다. 다만 이 환자는 달걀·해산물·유제품을 먹으므로 <b>B12와 칼슘은 충족</b>되며, 실제 위험은 <b>철(비헴철)과 비타민 D</b>에 집중됩니다. → 나물·콩류를 비타민 C가 풍부한 채소·과일과 함께 섭취해 철 흡수를 높이고, 연 1회 페리틴·25(OH)D 확인.</li>
+        <li><b>채식 가공식품 함정</b> — DGA는 "<b>고도가공 채식·비건 식품을 대폭 제한</b>하라(첨가 지방·당·소금 함유)"고 경고합니다. 콩고기, 비건 소시지, 식물성 스낵바는 포화지방(경화 팜유)과 나트륨이 오히려 높을 수 있습니다.</li>
+        <li><b>탄수화물로의 쏠림 — 이 환자에게 가장 중요</b> — 육류를 뺀 자리를 밥·면·빵이 채우면 복부비만과 중성지방이 악화됩니다. 반드시 <b>두부·콩·달걀·해산물로 채우고</b>, 통곡물은 하루 4회분(밥 2공기) 상한을 넘기지 않도록 합니다.</li>
+      </ul>
+    </div>
+
+    <div class="warnbox" style="margin-top:18px">
+      <b>이 환자에게 가장 효과가 큰 한 가지 — 음주</b><br>
+      현재 맥주 500 mL를 주 3–4회 = <b>주 700 kcal, 알코올 약 60 g</b>. 이 술만 끊어도 하루 100 kcal 감량 효과이며, 중성지방은 식이 조절보다 금주에 더 빠르게 반응합니다.<br>
+      → <b>주 1–2회, 1회 250 mL 이내</b>로 줄이고 음주일에는 밥을 ½공기 줄이도록 지도.<br>
+      <span class="ex">참고: 맥주 500 cc = 알코올 17 g ≈ 200 kcal · 소주 50 cc = 알코올 8 g</span>
+    </div>
+  </section>
+
+  <!-- 환자 2 -->
+  <section class="pt b">
+    <span class="badge">환자 2 · 1,600 kcal</span>
+    <h3>68세 여성 — 약물 없이 식사만으로 지질 관리형</h3>
+    <p class="ptmeta">목표 배분: 단백질 2½ · 유제품 3 · 채소 3 · 과일 1½ · 통곡물 3 · 지방 3½회분</p>
+
+    <div class="tablewrap">
+    <table class="menu">
+      <thead><tr><th style="min-width:70px">끼니</th><th>구성</th><th class="num">회분</th><th class="num">kcal</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="meal">아침<br><span class="ex">420</span></td>
+          <td>
+            오트밀 ½컵(건조 40 g)을 저지방우유 200 mL에 조리<br>
+            블루베리 ½컵 + 바나나 ½개<br>
+            호두 5알 <span class="ex">— 오메가-3 공급원</span>
+          </td>
+          <td class="num">통곡물 1·유제품 1<br>과일 1<br>지방 1½</td>
+          <td class="num">250<br>80<br>90</td>
+        </tr>
+        <tr>
+          <td class="meal">점심<br><span class="ex">500</span></td>
+          <td>
+            현미잡곡밥 <b>⅔공기</b><br>
+            두부 ⅓모(90 g) 반찬 + 생선구이 45 g<br>
+            나물·쌈채소 1½컵 + 들기름 1작은술
+          </td>
+          <td class="num">통곡물 1½<br>단백질 1½<br>채소 1½·지방 1</td>
+          <td class="num">200<br>190<br>110</td>
+        </tr>
+        <tr>
+          <td class="meal">간식<br><span class="ex">190</span></td>
+          <td>
+            플레인 요거트 ¾컵<br>
+            방울토마토·오이 ½컵<br>
+            아몬드 10알
+          </td>
+          <td class="num">유제품 1<br>채소 ½<br>지방 1</td>
+          <td class="num">100<br>20<br>70</td>
+        </tr>
+        <tr>
+          <td class="meal">저녁<br><span class="ex">480</span></td>
+          <td>
+            현미잡곡밥 <b>⅓공기</b>(70 g)<br>
+            연어 또는 고등어구이 85 g <span class="ex">— 주 2회 이상 생선</span><br>
+            채소볶음 1컵 + 올리브유 1작은술<br>
+            두부된장국(저염) 또는 저지방우유 200 mL<br>
+            귤 1개
+          </td>
+          <td class="num">통곡물 ½<br>단백질 1<br>채소 1·지방 1<br>유제품 1<br>과일 ½</td>
+          <td class="num">100<br>170<br>90<br>100<br>50</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="tally">
+      <span class="chip">단백질 <b>2½</b>회</span>
+      <span class="chip">유제품 <b>3</b>회</span>
+      <span class="chip">채소 <b>3</b>회</span>
+      <span class="chip">과일 <b>1½</b>회</span>
+      <span class="chip">통곡물 <b>3</b>회</span>
+      <span class="chip">지방 <b>3½</b>회</span>
+      <span class="chip">합계 <b>≈ 1,590 kcal</b></span>
+    </div>
+
+    <div class="note" style="margin-top:18px">
+      <b>이 환자의 핵심은 "바꾸기"이지 "줄이기"가 아닙니다</b><br>
+      정상 체중이므로 열량은 그대로 두고, <b>포화지방 → 불포화지방 치환</b>과 <b>식이섬유 증량</b>에 집중합니다. 흰쌀밥 → 현미잡곡밥, 조리유 → 올리브유·들기름, 간식 과자 → 견과·요거트로 대체하는 것만으로 LDL-C 개선이 기대됩니다.
+    </div>
+  </section>
+</div>
+
+<!-- STEP 5 -->
+<div class="step">
+  <span class="step-no">STEP 5</span>
+  <h2>한국 식단에서 실제로 걸리는 지점</h2>
+
+  <div class="card">
+    <h4 style="margin-top:0">① 나트륨 — 가장 지키기 어려운 항목</h4>
+    <p style="margin:6px 0 0">한국인 평균 나트륨 섭취는 권고치(2,300 mg)의 <b>1.5–2배</b>입니다. 식단표를 아무리 잘 지켜도 여기서 무너집니다.</p>
+    <ul class="tight">
+      <li><b>국·찌개 국물을 남기는 것</b>이 단일 항목으로 가장 효과가 큽니다 (국물 1그릇 = 나트륨 800–1,200 mg)</li>
+      <li>김치는 하루 총 ½–1컵 이내, 물에 한 번 헹궈 사용</li>
+      <li>젓갈·장아찌·자반·라면 국물은 제외</li>
+      <li>간은 소금 대신 <b>후추·마늘·고춧가루·식초·허브</b>로 — DGA도 "소금 대신 향신료와 허브로 풍미를 내라"고 권고</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 style="margin-top:0">② 조리법 — 무엇을 먹느냐만큼 어떻게 익히느냐</h4>
+    <p style="margin:6px 0 0">DGA 권고: <b>튀김을 굽기·브로일·로스팅·볶음·석쇠구이로 대체</b>하십시오. 같은 고등어라도 조리법에 따라 열량이 2배 차이 납니다.</p>
+    <ul class="tight">
+      <li>권장: 굽기 · 찌기 · 데치기 · 살짝 볶기</li>
+      <li>제한: 튀김 · 부침 · 전 · 강정</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 style="margin-top:0">③ 반드시 피할 식품 (학회 명시)</h4>
+    <p style="margin:6px 0 0">라면 · 팝콘 · 튀김류 · 사탕 · 고지방 육가공품(스팸, 소시지, 베이컨) · 가당 음료(탄산음료, 과일음료, 에너지드링크)</p>
+    <p class="ex" style="margin-top:6px">DGA는 여기에 <b>인공향료·석유계 인공색소·인공보존료·저열량 인공감미료</b>가 든 식품도 제한 대상으로 추가했습니다. 100% 과일주스도 "소량만 마시거나 물에 희석"하도록 권고합니다.</p>
+  </div>
+
+  <div class="card">
+    <h4 style="margin-top:0">④ 식단만으로는 절반입니다 — 운동 병행</h4>
+    <ul class="tight" style="margin-top:6px">
+      <li><b>중강도 유산소 주 150–300분</b> (하루 30분 × 주 5일) — 빠르게 걷기, 자전거, 수영</li>
+      <li><b>저항 운동 주 2회</b> · 65세 이상은 <b>균형 훈련</b> 추가</li>
+      <li>환자 1은 경동맥 병변이 있으므로 <b>점진적</b>으로 증량</li>
+      <li>환자 2는 가사노동만으로는 중강도 기준에 미달 — <b>구조화된 운동</b>이 별도로 필요</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <b>3개월 후 재평가 지표</b> — 체중·허리둘레, 지질 4종(TC·TG·HDL-C·LDL-C), 식사일기 3일치, 주간 운동시간.
+    환자 1은 체중 5% 감량 달성 여부, 환자 2는 LDL-C 변화로 약물치료 필요성을 판단합니다.
+  </div>
+</div>
+
+<footer>
+  <b>참고 자료</b>
+  <ol>
+    <li><i>Dietary Guidelines for Americans, 2025–2030.</i> U.S. Department of Agriculture &amp; U.S. Department of Health and Human Services. — 단백질 1.2–1.6 g/kg/일, 포화지방 총열량 10% 미만, 나트륨 2,300 mg 미만, 한 끼 첨가당 10 g 이하, 유제품 3회분·채소 3회분·과일 2회분·통곡물 2–4회분(2,000 kcal 기준). <b>탄수화물·총지방의 열량 비율 기준은 제시하지 않음</b>(전문에서 "총열량의 %"로 규정된 항목은 포화지방 10% 미만이 유일).<br>
+    <span class="ex"><b>Vegetarians &amp; Vegans 항목:</b> 유제품·달걀·콩류·견과·씨앗·두부·템페 등 단백질이 풍부한 자연식품을 다양하게 섭취 / 고도가공 채식·비건 식품은 대폭 제한(첨가 지방·당·소금) / 채식은 비타민 D·E, 콜린, 철이 부족해지기 쉬우며 철·B12·비타민 D·칼슘·요오드 상태를 주기적으로 모니터링 / 식물성 단백질원을 다양화해 아미노산 균형을 맞추고 조리법으로 무기질 생체이용률을 높일 것.<br>
+    <b>Individuals with Chronic Disease 항목:</b> 일부 만성질환자는 저탄수화물 식단에서 더 나은 결과를 얻을 수 있으므로 의료진과 상의할 것.</span></li>
+    <li><i>Daily Servings by Calorie Level.</i> (DGA 2025–2030 연동 제공량표) — 1,000–3,200 kcal 12단계 식품군별 1일 섭취횟수</li>
+    <li>한국지질동맥경화학회, <a href="https://lipid.or.kr/dtp/prevention_v2.php">이상지질혈증 예방을 위한 식사요법</a> — 지방 30% 이내·탄수화물 65% 이내, 포화지방 7% 미만, 단순당 5% 이하, 식이섬유 25 g 이상, 체중 5–10% 감량, 1일 500 kcal 감소, 음주 1–2잔</li>
+  </ol>
+  <p style="margin-top:14px">본 자료는 앞서 검토한 두 증례(67세 남성 · 68세 여성)를 전제로 작성된 <b>환자 교육·상담용 예시</b>입니다. 개별 환자의 신장·체중·신기능·동반질환·복약을 반영해 조정이 필요합니다.</p>
+</footer>
+
+</div>
+</body>
+</html>

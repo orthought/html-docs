@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla FSD Safety, the NHTSA Investigations, and the US Robotaxi Race — Status Report, August 2026</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --text:#181c20; --muted:#5b646e;
+  --line:#e0e5ea; --line-strong:#c8d0d8;
+  --accent:#1f5f8b; --accent-soft:#e8f1f8;
+  --warn:#a35c00; --warn-soft:#fdf2e2;
+  --danger:#a8241d; --danger-soft:#fdeceb;
+  --ok:#0f6e5c; --ok-soft:#e5f2ef;
+  --tesla:#c2453f; --waymo:#2f7ed8; --other:#7a8590; --grid:#dfe5eb;
+  --shadow:0 1px 2px rgba(16,24,32,.06), 0 4px 14px rgba(16,24,32,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121519; --card:#1a1e23; --text:#e7eaee; --muted:#a0a9b3;
+    --line:#2a3037; --line-strong:#3a424b;
+    --accent:#6fb3e0; --accent-soft:#12252f;
+    --warn:#e3a95f; --warn-soft:#2f2410;
+    --danger:#f0867d; --danger-soft:#361a18;
+    --ok:#4fbfa5; --ok-soft:#142e29;
+    --tesla:#e8736c; --waymo:#6fb3e0; --other:#98a2ac; --grid:#2a3037;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0; padding:36px 16px 72px;
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Pretendard","Malgun Gothic",Helvetica,Arial,sans-serif;
+  line-height:1.68; font-size:16px; word-break:keep-all;
+}
+.wrap{max-width:1080px; margin:0 auto;}
+
+header.head{margin-bottom:28px;}
+.kicker{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700;}
+h1{font-size:31px; line-height:1.3; letter-spacing:-.02em; margin:10px 0 12px;}
+.dek{font-size:17px; color:var(--muted); margin:0 0 16px; max-width:62ch;}
+.meta{font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px;}
+
+h2{font-size:23px; letter-spacing:-.015em; margin:0 0 6px; line-height:1.32;}
+h3{font-size:17.5px; letter-spacing:-.01em; margin:26px 0 8px;}
+h4{font-size:15px; margin:20px 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+p{margin:0 0 14px;}
+ul,ol{margin:0 0 14px; padding-left:22px;}
+li{margin-bottom:7px;}
+strong{font-weight:660;}
+a{color:var(--accent);}
+
+section{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:26px 26px 22px; margin:0 0 22px; box-shadow:var(--shadow);
+}
+.sectnum{
+  display:inline-block; font-size:12px; font-weight:700; letter-spacing:.1em;
+  background:var(--accent-soft); color:var(--accent);
+  padding:4px 11px; border-radius:99px; margin-bottom:12px;
+}
+.lede{font-size:15.5px; color:var(--muted); margin:0 0 20px; border-bottom:1px solid var(--line); padding-bottom:16px;}
+
+/* callouts */
+.note,.warnbox,.dangerbox,.okbox{
+  border-left:4px solid var(--accent); background:var(--accent-soft);
+  padding:14px 16px; border-radius:0 10px 10px 0; margin:16px 0; font-size:14.5px;
+}
+.warnbox{border-left-color:var(--warn); background:var(--warn-soft);}
+.dangerbox{border-left-color:var(--danger); background:var(--danger-soft);}
+.okbox{border-left-color:var(--ok); background:var(--ok-soft);}
+.note p:last-child,.warnbox p:last-child,.dangerbox p:last-child,.okbox p:last-child{margin-bottom:0;}
+.cotitle{display:block; font-weight:700; font-size:13px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:5px;}
+.note .cotitle{color:var(--accent);} .warnbox .cotitle{color:var(--warn);}
+.dangerbox .cotitle{color:var(--danger);} .okbox .cotitle{color:var(--ok);}
+
+/* grids */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:13px; padding:16px 17px;}
+.card h3{margin-top:0;}
+
+/* stat tiles */
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:4px 0 22px;}
+.stat{border:1px solid var(--line); border-radius:13px; padding:14px 15px; background:var(--card);}
+.stat .v{font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1.15; font-variant-numeric:tabular-nums;}
+.stat .l{font-size:12.5px; color:var(--muted); margin-top:5px; line-height:1.45;}
+.stat.t .v{color:var(--tesla);} .stat.w .v{color:var(--waymo);} .stat.a .v{color:var(--accent);}
+
+/* tables */
+.scrollhint{font-size:12.5px; color:var(--muted); margin:0 0 6px;}
+.tablewrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:13px; margin-bottom:16px;}
+table{border-collapse:collapse; width:100%; font-size:14px;}
+table.big{min-width:900px;}
+table.xbig{min-width:1080px;}
+th,td{padding:10px 13px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.5;}
+thead th{background:var(--accent-soft); color:var(--accent); font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-weight:700; white-space:nowrap; border-bottom:1px solid var(--line-strong);}
+tbody tr:last-child td{border-bottom:none;}
+td.num,th.num{text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;}
+tbody tr:nth-child(even){background:color-mix(in srgb, var(--line) 28%, transparent);}
+.rowlabel{font-weight:640; white-space:nowrap;}
+
+/* pills / chips */
+.chips{display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 18px;}
+.chip{font-size:12.5px; border:1px solid var(--line-strong); border-radius:99px; padding:4px 11px; color:var(--muted);}
+.tag{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; letter-spacing:.04em; white-space:nowrap;}
+.tag.red{background:var(--danger-soft); color:var(--danger);}
+.tag.amber{background:var(--warn-soft); color:var(--warn);}
+.tag.green{background:var(--ok-soft); color:var(--ok);}
+.tag.blue{background:var(--accent-soft); color:var(--accent);}
+
+/* charts */
+figure{margin:18px 0 20px;}
+figure svg{width:100%; height:auto; display:block;}
+figcaption{font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.55;}
+.chartbox{border:1px solid var(--line); border-radius:13px; padding:16px 14px 12px; background:var(--card);}
+.legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--muted); margin:2px 0 10px;}
+.legend span{display:flex; align-items:center; gap:6px;}
+.sw{width:11px; height:11px; border-radius:3px; display:inline-block;}
+text{font-family:inherit;}
+
+/* severity meter */
+.meter{display:flex; gap:4px; margin:10px 0 6px;}
+.meter i{flex:1; height:9px; border-radius:3px; background:var(--line-strong);}
+.meter i.on{background:var(--warn);}
+.meter i.hot{background:var(--danger);}
+
+/* citations */
+sup.cite{font-size:11px; font-weight:700;}
+sup.cite a{text-decoration:none; padding:0 1px;}
+footer{margin-top:30px; border-top:1px solid var(--line); padding-top:20px; font-size:13px; color:var(--muted);}
+footer h3{color:var(--text); margin-top:0;}
+footer ol{padding-left:20px;}
+footer li{margin-bottom:6px; word-break:break-word;}
+.disclaimer{font-size:12.5px; color:var(--muted); margin-top:18px; padding:12px 14px; border:1px dashed var(--line-strong); border-radius:10px;}
+
+@media (max-width:820px){
+  .grid2,.grid3{grid-template-columns:1fr;}
+  .stats{grid-template-columns:1fr 1fr;}
+  h1{font-size:26px;} h2{font-size:21px;}
+}
+@media (max-width:600px){
+  body{padding:20px 12px 52px; font-size:15.5px;}
+  h1{font-size:23px;} .dek{font-size:15.5px;}
+  section,.card{padding:17px 16px;}
+  table{font-size:13px;}
+  th,td{padding:8px 10px;}
+  .stat .v{font-size:22px;}
+}
+@media print{
+  body{background:#fff; padding:0; font-size:10.5pt; color:#000;}
+  section,.card,.chartbox,.tablewrap,figure{break-inside:avoid; box-shadow:none;}
+  .scrollhint{display:none;}
+  section{border:1px solid #ccc;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="head">
+  <div class="kicker">Status Report</div>
+  <h1>Tesla FSD Safety, the NHTSA Investigations, and the US Robotaxi Race</h1>
+  <p class="dek">What the federal crash data actually shows, how serious the Engineering Analysis into Full Self‑Driving really is, and how Tesla's robotaxi program compares to Waymo, Zoox and the rest on safety, scale, and coverage.</p>
+  <div class="meta">Compiled 9 August 2026 · All figures traced to named sources and dated · Where sources conflict, both are shown</div>
+</header>
+
+<!-- ============ EXEC SUMMARY ============ -->
+<section>
+  <span class="sectnum">Executive Summary</span>
+  <h2>Ten things worth knowing</h2>
+  <p class="lede">The short version, with the numbers that carry the argument.</p>
+
+  <div class="stats">
+    <div class="stat t"><div class="v">207</div><div class="l">Tesla ADAS crash reports in May 2026 — the highest single month ever recorded<sup class="cite"><a href="#r1">1</a></sup></div></div>
+    <div class="stat t"><div class="v">3.2M</div><div class="l">Tesla vehicles in scope of NHTSA's FSD Engineering Analysis EA26002<sup class="cite"><a href="#r3">3</a></sup></div></div>
+    <div class="stat w"><div class="v">220.6M</div><div class="l">Waymo rider‑only miles through March 2026<sup class="cite"><a href="#r10">10</a></sup></div></div>
+    <div class="stat t"><div class="v">2.4M</div><div class="l">Tesla's <em>entire</em> cumulative paid robotaxi mileage through Q2 2026<sup class="cite"><a href="#r14">14</a></sup></div></div>
+  </div>
+
+  <ol>
+    <li><strong>Tesla's Level 2 crash reports are at an all‑time high.</strong> 207 reports in May 2026 alone — more than all of 2021 combined (157). 826 in the first half of 2026; 1,043 in all of 2025; 3,763 unique crashes across the life of the dataset. Tesla accounts for roughly <strong>85% of the entire industry's ADAS crash reports</strong>.<sup class="cite"><a href="#r1">1</a></sup></li>
+    <li><strong>Nobody outside Tesla can compute a rate.</strong> Tesla redacts <strong>99.9%</strong> of its crash narratives as confidential business information — GM, Ford, Honda and Toyota redact essentially none — and publishes no auditable engaged‑miles denominator. More miles produce more crashes even if the system is improving; without a denominator that question is unanswerable from public data.<sup class="cite"><a href="#r1">1</a></sup></li>
+    <li><strong>The FSD probe has escalated to its final investigative stage.</strong> On 18 March 2026 NHTSA upgraded PE24031 to Engineering Analysis <strong>EA26002</strong> — the last step before the agency either closes the case or pushes for a recall.<sup class="cite"><a href="#r2">2</a></sup><sup class="cite"><a href="#r3">3</a></sup></li>
+    <li><strong>The core allegation is architectural, not a tuning bug.</strong> NHTSA found FSD's camera‑degradation detection "did not detect common roadway conditions that impaired camera visibility… until immediately before the crash occurred" — sun glare, fog, airborne dust. It is now demanding Tesla's internal document titled <strong>"Radar Saves Us"</strong> and probing the limits of a vision‑only OEDR system.<sup class="cite"><a href="#r4">4</a></sup></li>
+    <li><strong>NHTSA also suspects under‑reporting.</strong> The agency stated Tesla's "data and labeling limitations" "could have led to under‑reporting of subject crashes." A separate audit query, <strong>AQ25002</strong>, covers ~2.6M vehicles over late SGO filings.<sup class="cite"><a href="#r2">2</a></sup><sup class="cite"><a href="#r7">7</a></sup></li>
+    <li><strong>There are four concurrent federal actions on Tesla automation</strong> — EA26002 (visibility), PE25012 (running red lights / wrong‑way, ~2.88M vehicles), RQ24009 (is the 2023 Autopilot recall remedy adequate?), and AQ25002 (reporting compliance).<sup class="cite"><a href="#r5">5</a></sup><sup class="cite"><a href="#r7">7</a></sup><sup class="cite"><a href="#r8">8</a></sup></li>
+    <li><strong>Tesla's robotaxi program is small and, this quarter, flat.</strong> ~21 active driverless vehicles; 2.4M cumulative paid miles; quarterly mileage went 150k → 450k → 900k → 900k. Waymo drives more than Tesla's entire robotaxi history <strong>every four days</strong>.<sup class="cite"><a href="#r14">14</a></sup><sup class="cite"><a href="#r11">11</a></sup></li>
+    <li><strong>Waymo has the only statistically meaningful safety record in the industry</strong> — 94% fewer serious‑or‑fatal‑injury crashes and 82% fewer any‑injury crashes than a mileage‑ and geography‑matched human benchmark, corroborated independently by IIHS (68% fewer police‑reportable crashes over 50M miles).<sup class="cite"><a href="#r10">10</a></sup><sup class="cite"><a href="#r12">12</a></sup></li>
+    <li><strong>Waymo is not clean either.</strong> A December 2025 software recall for illegally passing stopped school buses, a follow‑on NHTSA preliminary evaluation, a child struck in a Santa Monica school zone (Jan 2026, NTSB + NHTSA), and a two‑month self‑imposed freeway pause.<sup class="cite"><a href="#r18">18</a></sup><sup class="cite"><a href="#r19">19</a></sup></li>
+    <li><strong>Coverage is expanding fast, but unevenly.</strong> Waymo: 1,400+ sq mi across 11 cities (May 2026), up ~27% in a single wave, larger than Rhode Island. Tesla: broad but "thin" Texas geofences plus Florida zones estimated at 4–20 sq mi per city. Baidu's Apollo Go is running ~350k driverless rides/week in 27 cities.<sup class="cite"><a href="#r13">13</a></sup><sup class="cite"><a href="#r16">16</a></sup><sup class="cite"><a href="#r21">21</a></sup></li>
+  </ol>
+</section>
+
+<!-- ============ PART 1 ============ -->
+<section>
+  <span class="sectnum">Part 1</span>
+  <h2>Tesla FSD in the United States: what the crash data does and doesn't say</h2>
+  <p class="lede">The federal dataset is large, growing fast, and — because of how Tesla files it — nearly useless for computing a safety rate. That is itself the story.</p>
+
+  <h3>1.1 The Standing General Order dataset</h3>
+  <p>Since 2021, NHTSA's Standing General Order (SGO 2021‑01) has required manufacturers to report any crash where an advanced driver‑assistance system was engaged within roughly 30 seconds of impact <em>and</em> the crash met a severity threshold: airbag deployment, a tow‑away, an injury, a fatality, or a struck pedestrian/cyclist. This is the only mandatory, industry‑wide automation crash dataset in the US.<sup class="cite"><a href="#r1">1</a></sup></p>
+
+  <div class="tablewrap">
+  <table class="big">
+    <thead><tr><th>Period</th><th class="num">Tesla L2 crash reports</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td class="rowlabel">2021 (full year)</td><td class="num">157</td><td>First full year of SGO reporting</td></tr>
+      <tr><td class="rowlabel">2025 (full year)</td><td class="num">1,043</td><td>~6.6× the 2021 total</td></tr>
+      <tr><td class="rowlabel">Jan–Jun 2026</td><td class="num">826</td><td>Already 79% of the full 2025 total in six months</td></tr>
+      <tr><td class="rowlabel">May 2026 (single month)</td><td class="num">207</td><td><span class="tag red">Record</span> Exceeds all of 2021 combined</td></tr>
+      <tr><td class="rowlabel">Cumulative (all years)</td><td class="num">3,763</td><td>Unique crashes across Tesla's Level 2 systems</td></tr>
+      <tr><td class="rowlabel">Fatality reports</td><td class="num">56 – 59</td><td>NHTSA SGO: <strong>56</strong> fatalities, = 82% of all 68 AV/ADAS fatalities in the database; a separate tally counts <strong>59</strong> reports alleging fatalities through June 2026. Independent site TeslaDeaths.com counts <strong>65</strong> (2013–2025) using news/police records as well.<sup class="cite"><a href="#r6">6</a></sup><sup class="cite"><a href="#r9">9</a></sup></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="scrollhint">Source: NHTSA SGO data as reported by Electrek (22 Jul 2026)<sup class="cite"><a href="#r1">1</a></sup> and a compiled statistics review (Aug 2026)<sup class="cite"><a href="#r9">9</a></sup>. The 56 / 59 / 65 fatality figures come from three different counting methods and are <em>not</em> reconcilable from public data; all three are shown rather than averaged.</p>
+
+  <figure class="chartbox">
+    <div class="legend"><span><i class="sw" style="background:var(--tesla)"></i> Tesla L2 crash reports filed with NHTSA</span></div>
+    <svg viewBox="0 0 720 300" role="img" aria-label="Bar chart of Tesla ADAS crash reports: 157 in 2021, 1,043 in 2025, 826 in the first half of 2026">
+      <line x1="70" y1="20" x2="70" y2="250" stroke="var(--line-strong)" stroke-width="1"/>
+      <g stroke="var(--grid)" stroke-width="1">
+        <line x1="70" y1="250" x2="700" y2="250"/>
+        <line x1="70" y1="192.5" x2="700" y2="192.5"/>
+        <line x1="70" y1="135" x2="700" y2="135"/>
+        <line x1="70" y1="77.5" x2="700" y2="77.5"/>
+        <line x1="70" y1="20" x2="700" y2="20"/>
+      </g>
+      <g fill="var(--muted)" font-size="12" text-anchor="end">
+        <text x="62" y="254">0</text><text x="62" y="196.5">300</text><text x="62" y="139">600</text><text x="62" y="81.5">900</text><text x="62" y="24">1200</text>
+      </g>
+      <rect x="130" y="219.9" width="110" height="30.1" rx="4" fill="var(--tesla)" opacity=".55"/>
+      <rect x="305" y="50.1" width="110" height="199.9" rx="4" fill="var(--tesla)"/>
+      <rect x="480" y="91.5" width="110" height="158.5" rx="4" fill="var(--tesla)" opacity=".8"/>
+      <g fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="185" y="213">157</text><text x="360" y="43">1,043</text><text x="535" y="84">826</text>
+      </g>
+      <g fill="var(--muted)" font-size="12.5" text-anchor="middle">
+        <text x="185" y="271">2021</text><text x="360" y="271">2025</text><text x="535" y="271">2026 H1</text>
+        <text x="535" y="287">(6 months)</text>
+      </g>
+    </svg>
+    <figcaption>Only these three periods are individually documented in the source reporting; 2022–2024 annual totals were not broken out. The 2026 bar covers six months, not twelve — at the H1 run rate the full year would land near 1,650.</figcaption>
+  </figure>
+
+  <div class="warnbox">
+    <span class="cotitle">The denominator problem</span>
+    <p>A rising crash count is <em>not</em> by itself evidence of a worsening system. Tesla's FSD fleet mileage has exploded — Tesla's own timestamped counter showed <strong>12.45 billion cumulative FSD miles as of 18 July 2026</strong>, with over 1 billion miles added in the first 50 days of 2026 alone.<sup class="cite"><a href="#r9">9</a></sup> More engaged miles produce more crashes even if the per‑mile rate is falling. The problem is that Tesla publishes no independently auditable engaged‑mileage series and redacts 99.9% of its crash narratives, so <strong>no external party can compute the rate in either direction</strong>.<sup class="cite"><a href="#r1">1</a></sup></p>
+  </div>
+
+  <h3>1.2 Tesla's own safety claims — and why safety researchers reject the comparison</h3>
+  <p>Tesla publishes a Vehicle Safety Report claiming FSD (Supervised) records roughly <strong>one major collision every 5.3 million miles</strong> in North America, versus a US national average near one crash per ~660,000 miles — a headline ratio of ~7–9× safer. Tesla has variously marketed 1.1× to 10× safety multiples across eight different public claims.<sup class="cite"><a href="#r9">9</a></sup><sup class="cite"><a href="#r20">20</a></sup></p>
+
+  <p>Carnegie Mellon safety engineer <strong>Phil Koopman</strong> catalogued the methodological problems:<sup class="cite"><a href="#r20">20</a></sup></p>
+  <ul>
+    <li><strong>Wrong baseline.</strong> New Teslas full of modern passive and active safety tech are compared against a national vehicle fleet averaging 12+ years old.</li>
+    <li><strong>Severe crashes are systematically undercounted.</strong> Catastrophic crashes disable the telematics that generate the automated report — precisely the crashes that matter most.</li>
+    <li><strong>Fatalities are excluded entirely</strong> from Tesla's own numerator, on the argument that injury data from sensors is unreliable — though Tesla could cross‑reference insurance and litigation data.</li>
+    <li><strong>Asymmetric crash definitions.</strong> Tesla excludes non‑airbag crashes from its FSD numerator while the human baseline includes them.</li>
+    <li><strong>Road‑mix mismatch.</strong> FSD miles skew toward highways and well‑maintained affluent suburbs; NHTSA data shows rural roads carry 5.7× the fatality rate of interstates.</li>
+    <li><strong>Selection effects.</strong> FSD subscribers are wealthier, newer‑car owners in better‑policed areas — confounders left uncontrolled.</li>
+  </ul>
+  <p>Koopman's proposed valid test: <strong>FSD‑on versus FSD‑off, same drivers, same roads, same conditions</strong>. Tesla has that data internally and has not published it. Reuters previously characterised Tesla's comparisons as "weak and misleading."<sup class="cite"><a href="#r9">9</a></sup><sup class="cite"><a href="#r20">20</a></sup></p>
+
+  <h3>1.3 The owner‑run tracker: performance is improving, but noisily and not monotonically</h3>
+  <p>The crowd‑sourced FSD Community Tracker is the closest thing to an independent capability metric. Its trajectory in 2026 is genuinely mixed:<sup class="cite"><a href="#r22">22</a></sup></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Reading</th><th class="num">City miles per critical disengagement</th><th>Context</th></tr></thead>
+    <tbody>
+      <tr><td class="rowlabel">FSD v13 era</td><td class="num">—</td><td>Baseline v14 was measured against</td></tr>
+      <tr><td class="rowlabel">v14.1 peak (Oct 2025)</td><td class="num">4,109</td><td>Best reading recorded</td></tr>
+      <tr><td class="rowlabel">v14 early rollout</td><td class="num">1,677</td><td>Widely cited as a "huge step‑up vs v13"</td></tr>
+      <tr><td class="rowlabel">v14.2 (after rollout)</td><td class="num">809</td><td><span class="tag amber">Regression</span> Down ~80% from the v14.1 peak</td></tr>
+      <tr><td class="rowlabel">2026 latest, newest HW only</td><td class="num">1,983</td><td>Miles per critical human takeover</td></tr>
+      <tr><td class="rowlabel">Full observed range</td><td class="num">60 – 6,286</td><td>Single‑release readings; too noisy to read as a trend in either direction</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">
+    <span class="cotitle">The scale that matters</span>
+    <p>Waymo did not remove safety drivers until its system reached roughly <strong>30,000 city miles between critical disengagements</strong>. At 809–1,983 miles, Tesla's supervised consumer fleet sits <strong>15–37× below</strong> that historical bar.<sup class="cite"><a href="#r22">22</a></sup> This is the single clearest quantitative answer to "how close is FSD to unsupervised?" — and it is why the robotaxi fleet is 21 cars rather than 21,000.</p>
+  </div>
+
+  <h3>1.4 The promise timeline</h3>
+  <p>Context for reading any current target: Musk promised full autonomy by 2018, a million robotaxis by 2020, and unsupervised FSD by June 2025. In January 2026 he stated Tesla needs <strong>10 billion miles of data</strong> before safe unsupervised deployment; on the Q1 2026 call, consumer unsupervised FSD slipped to <strong>Q4 2026 at the earliest</strong>, with fleet scaling gated on the <strong>FSD v15</strong> rewrite (late 2026 / early 2027).<sup class="cite"><a href="#r23">23</a></sup><sup class="cite"><a href="#r11">11</a></sup></p>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section>
+  <span class="sectnum">Part 2</span>
+  <h2>The NHTSA investigations — how serious is this, really?</h2>
+  <p class="lede">Four concurrent federal actions, one of them at the final stage before a recall demand, and a document request that goes to the heart of Tesla's most consequential engineering decision.</p>
+
+  <h3>2.1 The full docket</h3>
+  <p class="scrollhint">← Scroll the table sideways to see all columns</p>
+  <div class="tablewrap">
+  <table class="xbig">
+    <thead>
+      <tr><th>Action</th><th>Opened</th><th>Scope</th><th class="num">Vehicles</th><th>What's alleged</th><th>Stage</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="rowlabel">EA26002</td>
+        <td>18 Mar 2026<br><span style="color:var(--muted);font-size:12.5px">(upgraded from PE24031, Oct 2024)</span></td>
+        <td>FSD collisions in reduced roadway visibility</td>
+        <td class="num">3,203,754</td>
+        <td>Camera‑degradation detection fails to warn in sun glare, fog, airborne dust. 9 crashes, 1 fatality, 1 injury; 6 further incidents under review. Possible under‑reporting.</td>
+        <td><span class="tag red">Engineering Analysis</span><br><span style="font-size:12.5px">Final stage before recall/closure</span></td>
+      </tr>
+      <tr>
+        <td class="rowlabel">PE25012</td>
+        <td>7 Oct 2025</td>
+        <td>FSD traffic‑law violations</td>
+        <td class="num">~2,880,000</td>
+        <td>58–80 documented incidents: running red lights, illegal turns, driving into oncoming traffic, wrong‑way driving. At least 6 crashes with injuries. Sources: 62 complaints, 14 Tesla reports, 4 media accounts.</td>
+        <td><span class="tag amber">Preliminary Evaluation</span><br><span style="font-size:12.5px">Two deadline extensions granted (to 9 Mar 2026)</span></td>
+      </tr>
+      <tr>
+        <td class="rowlabel">RQ24009</td>
+        <td>2024</td>
+        <td>Adequacy of the Autopilot recall remedy (23V‑838)</td>
+        <td class="num">~2,000,000</td>
+        <td>Post‑remedy crashes plus NHTSA bench tests of remedied vehicles suggest the Dec 2023 OTA fix did not resolve foreseeable driver misuse. Predecessor EA22002 found ≥13 fatal crashes where misuse played an apparent role.</td>
+        <td><span class="tag amber">Recall Query</span></td>
+      </tr>
+      <tr>
+        <td class="rowlabel">AQ25002</td>
+        <td>20 Aug 2025</td>
+        <td>Compliance with SGO 2021‑01 reporting</td>
+        <td class="num">~2,600,000</td>
+        <td>Tesla filing SGO crash reports months late, against a 1‑to‑5‑day requirement. A reporting‑integrity probe, not a defect probe.</td>
+        <td><span class="tag amber">Audit Query</span></td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Robotaxi inquiry</td>
+        <td>Jun 2025 (informal)</td>
+        <td>Austin robotaxi erratic driving</td>
+        <td class="num">~20</td>
+        <td>Videos from day one of paid service: wrong side of the road, crossing double‑yellow, hard braking at stationary police vehicles.</td>
+        <td><span class="tag blue">Information request</span></td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Door releases</td>
+        <td>Dec 2025</td>
+        <td>Emergency mechanical door release accessibility</td>
+        <td class="num">~174,000+</td>
+        <td>Reports of deaths where occupants could not exit. <strong>Petition declined 2 Aug 2026</strong> — NHTSA said the issue is better handled by rulemaking applying to all automakers.</td>
+        <td><span class="tag green">Rulemaking path</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>2.2 EA26002 in depth: the "Radar Saves Us" request</h3>
+  <p>The July 2026 information request (INIM‑EA26002‑14414, due <strong>12 August 2026</strong>) is the most pointed document NHTSA has issued to Tesla on automation. It demands an internal Tesla document titled <strong>"Radar Saves Us"</strong>, which the agency says is relevant to "design changes to the degradation detection system and Tesla's understanding of the limitations imposed by a vision‑only OEDR system."<sup class="cite"><a href="#r4">4</a></sup></p>
+
+  <p>OEDR — Object and Event Detection and Response — is the perception core of any automated driving system. By naming it, NHTSA is signalling that the object of inquiry is not a calibration error but <strong>the sensor architecture itself</strong>.</p>
+
+  <div class="tablewrap">
+  <table class="big">
+    <thead><tr><th>Date</th><th>Event</th></tr></thead>
+    <tbody>
+      <tr><td class="rowlabel">May 2021</td><td>Tesla removes front‑facing radar; transitions to camera‑only "Tesla Vision." Engineers reportedly objected, warning that camera blindness in adverse weather could cause crashes; Musk overrode them.<sup class="cite"><a href="#r4">4</a></sup></td></tr>
+      <tr><td class="rowlabel">2022</td><td>Ultrasonic sensors also removed.</td></tr>
+      <tr><td class="rowlabel">28 Nov 2023</td><td>Fatal crash occurs (pedestrian struck).</td></tr>
+      <tr><td class="rowlabel">27 Jun 2024</td><td>Tesla files the required report — <strong>seven months late</strong>. The next day, Tesla begins developing a degradation‑detection update.<sup class="cite"><a href="#r2">2</a></sup></td></tr>
+      <tr><td class="rowlabel">Oct 2024</td><td>NHTSA opens PE24031 over four reduced‑visibility crashes, one fatal.</td></tr>
+      <tr><td class="rowlabel">2024</td><td>Tesla changes the "FSD Degraded" alert from red to yellow and removes the audible chime — now itself under investigation.<sup class="cite"><a href="#r4">4</a></sup></td></tr>
+      <tr><td class="rowlabel">18 Mar 2026</td><td>Upgraded to EA26002. Scope now 9 crashes (1 fatality, 1 injury), 3.2M vehicles, plus 6 related incidents.</td></tr>
+      <tr><td class="rowlabel">2 Jul 2026</td><td>NHTSA issues the information request demanding "Radar Saves Us," 15 specific FSD marketing claims, the warning‑system change rationale, the "Direct Photon‑Count Capability" glare claim, and Tesla's internal "regressions" metrics.<sup class="cite"><a href="#r4">4</a></sup></td></tr>
+      <tr><td class="rowlabel">12 Aug 2026</td><td><span class="tag red">Deadline</span> Non‑response carries civil penalties up to <strong>$27,874/day, capped near $139.4M</strong>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="dangerbox">
+    <span class="cotitle">Tesla's own admission is the most damaging line in the file</span>
+    <p>Tesla's analysis conceded its updated degradation‑detection system "may have affected" only <strong>3 of the 9 crashes</strong>.<sup class="cite"><a href="#r2">2</a></sup> By Tesla's own reckoning, the fix it built after the fatality would not have changed the outcome in two‑thirds of the cases NHTSA is examining. That is the argument NHTSA needs to reject "already remedied" as a defence — the same argument that produced RQ24009 after the 2023 Autopilot recall.</p>
+  </div>
+
+  <h3>2.3 How serious is it? A calibrated assessment</h3>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Reasons to take it very seriously</h3>
+      <ul>
+        <li><strong>An EA is the terminal investigative stage.</strong> PE → EA → recall demand. Historically an EA is the last step before the agency either closes or pushes for a recall; EAs typically conclude within 18 months, putting a decision window around <strong>September 2027</strong>.<sup class="cite"><a href="#r3">3</a></sup></li>
+        <li><strong>The scope is nearly the entire US Tesla fleet</strong> — 3.2M vehicles, every model line 2016–2026.</li>
+        <li><strong>The theory of defect targets the architecture.</strong> A vision‑only OEDR that cannot reliably detect its own blindness is not fixable by tuning a threshold.</li>
+        <li><strong>Reporting integrity is separately in question</strong> (AQ25002 + the under‑reporting language in EA26002). Regulators treat that as an aggravating factor.</li>
+        <li><strong>Marketing is now in scope</strong> — 15 named claims. That connects the federal file to the California DMV false‑advertising ruling and to product‑liability plaintiffs.</li>
+        <li><strong>Precedent exists that OTA remedies get re‑opened.</strong> Recall 23V‑838 covered ~2M vehicles and was followed by RQ24009 questioning whether the remedy worked.<sup class="cite"><a href="#r8">8</a></sup></li>
+        <li><strong>Civil litigation has drawn blood.</strong> A Miami federal jury awarded <strong>$243M</strong> (≈$42.6M compensatory + $200M punitive) in <em>Benavides</em>; Judge Beth Bloom upheld it on 20 Feb 2026, finding the evidence "more than supports" the verdict. Tesla had rejected a $60M pre‑trial settlement, then settled at least four further Autopilot suits rather than risk more public verdicts. Appeal is now at the Eleventh Circuit.<sup class="cite"><a href="#r17">17</a></sup></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Reasons it may land softer than headlines suggest</h3>
+      <ul>
+        <li><strong>An EA is not a finding of defect.</strong> Many EAs close without recall. NHTSA must build a record that survives judicial review.</li>
+        <li><strong>The absolute incident count is small</strong> — 9 crashes, 1 fatality, against billions of engaged miles. Tesla will argue the rate is unremarkable.</li>
+        <li><strong>A "recall" here means an OTA update.</strong> Tesla has absorbed several with no material cost — 23V‑838 (~2M vehicles) and a 362,758‑vehicle FSD recall were both software pushes.</li>
+        <li><strong>The regulatory climate is deregulatory.</strong> The Trump DOT's April 2025 AV Framework, the streamlined Automated Vehicle Exemption Program, Part 555 reform, and the SAE "A2SCEND" standards consortium all point toward faster approvals, not enforcement. NHTSA even declined the door‑handle defect petition in favour of rulemaking.<sup class="cite"><a href="#r15">15</a></sup></li>
+        <li><strong>Deadlines keep slipping.</strong> Tesla obtained two extensions in PE25012 by pleading document volume (8,313 records at 300/day). The daily‑penalty threat has not yet been exercised.</li>
+        <li><strong>California resolved without suspension.</strong> After the Dec 2025 OAH false‑advertising ruling, Tesla dropped "Autopilot" from California marketing and the DMV declined to suspend its licences on 17 Feb 2026 — then Tesla sued the DMV anyway.<sup class="cite"><a href="#r24">24</a></sup></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warnbox">
+    <span class="cotitle">Bottom line — severity</span>
+    <div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="hot"></i><i></i></div>
+    <p><strong>Serious, but existential mainly through litigation and reputation rather than through the recall itself.</strong> The realistic worst case from EA26002 is a forced OTA restriction of FSD in degraded‑visibility conditions — operationally embarrassing, financially minor. The larger exposure is second‑order: an EA record that documents Tesla knew radar mattered ("Radar Saves Us"), downgraded a safety warning, and marketed capabilities it could not deliver becomes discovery gold for every plaintiff after <em>Benavides</em>, and a direct obstacle to the state‑by‑state approvals the robotaxi business depends on.</p>
+  </div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section>
+  <span class="sectnum">Part 3</span>
+  <h2>The robotaxi scoreboard: scale, safety, and coverage</h2>
+  <p class="lede">As of August 2026 there is one operator at commercial scale in the US, one purpose‑built newcomer just cleared for paid service, and a field of pilots. Tesla is not yet in the first tier.</p>
+
+  <h3>3.1 Who is operating what, where</h3>
+  <p class="scrollhint">← Scroll the table sideways to see all columns</p>
+  <div class="tablewrap">
+  <table class="xbig">
+    <thead>
+      <tr><th>Operator</th><th>Status</th><th>Cities (public)</th><th class="num">Fleet</th><th class="num">Weekly rides</th><th>Coverage</th><th>Driver‑out?</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="rowlabel">Waymo<br><span style="font-size:12px;color:var(--muted)">Alphabet</span></td>
+        <td><span class="tag green">Commercial at scale</span></td>
+        <td>11 — Phoenix, SF Bay, LA, Atlanta, Austin, Dallas, Houston, San Antonio, Orlando, Miami, Nashville. Las Vegas launched Jul 2026; Denver, San Diego, Tampa next.</td>
+        <td class="num">~3,000–3,500<br><span style="font-size:12px;color:var(--muted)">3,067 filed to NHTSA, Dec 2025</span></td>
+        <td class="num">~500,000<br><span style="font-size:12px;color:var(--muted)">~4M mi/week</span></td>
+        <td>1,400+ sq mi (May 2026) — larger than Rhode Island</td>
+        <td>Yes, fully</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Tesla</td>
+        <td><span class="tag amber">Limited pilot</span></td>
+        <td>7 — Austin, Dallas, Houston, Miami, Orlando, Tampa, SF Bay (safety driver required by CA law). Phoenix and Las Vegas in preparation.</td>
+        <td class="num">~21 active driverless<br><span style="font-size:12px;color:var(--muted)">42 authorised in TX filings; 181 TX‑authorised vs 677 Waymo; ~100+ Bay Area with monitor</span></td>
+        <td class="num">Not disclosed<br><span style="font-size:12px;color:var(--muted)">~2.4M cumulative paid mi</span></td>
+        <td>TX geofences "large but thin"; FL zones est. 4–20 sq mi each (Orlando ~12–15, Tampa ~4–5, Miami ~10–20)</td>
+        <td>Partly — TX/FL yes, CA no</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Zoox<br><span style="font-size:12px;color:var(--muted)">Amazon</span></td>
+        <td><span class="tag green">Paid service from 10 Aug 2026</span></td>
+        <td>3 — Las Vegas (paid), San Francisco (free/waitlist), Austin (employees + friends/family). Miami, Dallas, Phoenix being mapped.</td>
+        <td class="num">Not disclosed<br><span style="font-size:12px;color:var(--muted)">NHTSA exemption: up to 2,500/yr for 2 yrs</span></td>
+        <td class="num">~1M riders cumulative<br><span style="font-size:12px;color:var(--muted)">500k+ in Las Vegas alone; ~2M AV miles (Mar 2026)</span></td>
+        <td>Las Vegas Strip (doubled Mar 2026); SF SoMa/Mission/Design District (quadrupled Mar 2026)</td>
+        <td>Yes — no steering wheel or pedals</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Motional<br><span style="font-size:12px;color:var(--muted)">Hyundai</span></td>
+        <td><span class="tag amber">Supervised pilot</span></td>
+        <td>1 — Las Vegas (5 zones), via Uber since 13 Mar 2026</td>
+        <td class="num">Not disclosed</td><td class="num">Not disclosed</td>
+        <td>Resorts World, Encore, Westgate, Town Square, Downtown</td>
+        <td>No — targeting driver‑out end‑2026</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Avride<br><span style="font-size:12px;color:var(--muted)">ex‑Yandex</span></td>
+        <td><span class="tag amber">Supervised commercial</span></td>
+        <td>1 — Dallas, on Uber since 3 Dec 2025</td>
+        <td class="num">Not disclosed</td><td class="num">Not disclosed</td>
+        <td>~9 sq mi (Downtown, Uptown, Turtle Creek, Deep Ellum)</td>
+        <td>No — driver‑out planned</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">May Mobility</td>
+        <td><span class="tag green">Driver‑out, small scale</span></td>
+        <td>Sun City AZ, Atlanta (Peachtree Corners, driver‑out), Detroit + other small/mid markets</td>
+        <td class="num">Not disclosed</td><td class="num">Not disclosed</td>
+        <td>Low‑speed transit / paratransit routes via agency partnerships</td>
+        <td>Yes, in limited zones</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Nuro</td>
+        <td><span class="tag blue">Pre‑commercial</span></td>
+        <td>SF Bay Area public‑road testing since Apr 2026; Houston targeted mid‑2027</td>
+        <td class="num">Uber/Lucid deal: ≥35,000 vehicles committed</td>
+        <td class="num">0 public riders</td>
+        <td>—</td><td>Testing only</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Mobileye</td>
+        <td><span class="tag blue">Announced</span></td>
+        <td>US launch targeted 2027 — ~100 vehicles in one city, ~17,000 within five years</td>
+        <td class="num">—</td><td class="num">—</td><td>—</td><td>—</td>
+      </tr>
+      <tr>
+        <td class="rowlabel">Cruise <span style="font-size:12px;color:var(--muted)">(GM)</span></td>
+        <td><span class="tag red">Shut down Dec 2024</span></td>
+        <td colspan="5">Programme terminated; GM redirected the team to personal‑vehicle ADAS.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="chips">
+    <span class="chip">Sources: consolidated robotaxi tracker, Aug 2026<sup class="cite"><a href="#r16">16</a></sup></span>
+    <span class="chip">Waymo ride figures: 500k/wk (Mar 2026)<sup class="cite"><a href="#r11">11</a></sup>; some Feb 2026 reporting said 400k/wk with ~2,500 vehicles<sup class="cite"><a href="#r25">25</a></sup></span>
+    <span class="chip">Tesla weekly ridership is not published by Tesla</span>
+  </div>
+
+  <div class="note">
+    <span class="cotitle">Conflicting figures — what was applied</span>
+    <p>Waymo's fleet is reported variously as ~2,500 (Feb 2026 coverage), 3,067 (Waymo's own December 2025 NHTSA filing), ~3,000 (March 2026), and ~3,500 (July 2026 tracker estimate). The table shows the range and flags the only regulator‑filed number. Weekly rides are likewise reported at 400k and 500k in the same quarter; the 500k figure is used because it is the one attached to a dated Waymo statement and reproduced in the March 2026 TechCrunch ridership chart. Neither figure is independently audited.</p>
+  </div>
+
+  <h3>3.2 Growth rates: Waymo compounding, Tesla flat</h3>
+
+  <figure class="chartbox">
+    <div class="legend"><span><i class="sw" style="background:var(--waymo)"></i> Waymo paid rides per week</span></div>
+    <svg viewBox="0 0 720 310" role="img" aria-label="Line chart of Waymo weekly paid rides growing from 10,000 in May 2023 to 500,000 in March 2026">
+      <g stroke="var(--grid)" stroke-width="1">
+        <line x1="70" y1="250" x2="700" y2="250"/><line x1="70" y1="192.5" x2="700" y2="192.5"/>
+        <line x1="70" y1="135" x2="700" y2="135"/><line x1="70" y1="77.5" x2="700" y2="77.5"/><line x1="70" y1="20" x2="700" y2="20"/>
+      </g>
+      <line x1="70" y1="20" x2="70" y2="250" stroke="var(--line-strong)"/>
+      <g fill="var(--muted)" font-size="12" text-anchor="end">
+        <text x="62" y="254">0</text><text x="62" y="196.5">150k</text><text x="62" y="139">300k</text><text x="62" y="81.5">450k</text><text x="62" y="24">600k</text>
+      </g>
+      <polyline points="124,246.2 316,230.8 364,211.7 396,192.5 412,182.9 460,173.3 492,154.2 620,77.5 668,58.3"
+        fill="none" stroke="var(--waymo)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="var(--waymo)">
+        <circle cx="124" cy="246.2" r="4"/><circle cx="316" cy="230.8" r="4"/><circle cx="364" cy="211.7" r="4"/>
+        <circle cx="396" cy="192.5" r="4"/><circle cx="412" cy="182.9" r="4"/><circle cx="460" cy="173.3" r="4"/>
+        <circle cx="492" cy="154.2" r="4"/><circle cx="620" cy="77.5" r="5"/><circle cx="668" cy="58.3" r="5"/>
+      </g>
+      <g fill="var(--text)" font-size="12" font-weight="700">
+        <text x="124" y="238" text-anchor="middle">10k</text>
+        <text x="316" y="223" text-anchor="middle">50k</text>
+        <text x="492" y="146" text-anchor="middle">250k</text>
+        <text x="620" y="69" text-anchor="middle">450k</text>
+        <text x="668" y="50" text-anchor="end">500k</text>
+      </g>
+      <g fill="var(--muted)" font-size="12.5" text-anchor="middle">
+        <text x="60" y="272">2023</text><text x="252" y="272">2024</text><text x="444" y="272">2025</text><text x="636" y="272">2026</text>
+      </g>
+      <text x="70" y="298" fill="var(--muted)" font-size="12">Milestones: May 2023 · May 2024 · Aug 2024 · Oct 2024 · Nov 2024 · Feb 2025 · Apr 2025 · Dec 2025 · Mar 2026</text>
+    </svg>
+    <figcaption>Roughly <strong>50× growth in 34 months</strong> — about 12% compounding per month, or ~4× per year. Note the flattening at the right edge: 450k (Dec 2025) → 500k (Mar 2026) is only +11% in a quarter. Hitting the stated 1M/week by end‑2026 requires re‑acceleration, not continuation.<sup class="cite"><a href="#r11">11</a></sup><sup class="cite"><a href="#r25">25</a></sup></figcaption>
+  </figure>
+
+  <figure class="chartbox">
+    <div class="legend"><span><i class="sw" style="background:var(--tesla)"></i> Tesla paid robotaxi miles added per quarter</span></div>
+    <svg viewBox="0 0 720 300" role="img" aria-label="Bar chart of Tesla robotaxi paid miles per quarter: 150k, 450k, 900k, 900k">
+      <g stroke="var(--grid)" stroke-width="1">
+        <line x1="80" y1="250" x2="700" y2="250"/><line x1="80" y1="192.5" x2="700" y2="192.5"/>
+        <line x1="80" y1="135" x2="700" y2="135"/><line x1="80" y1="77.5" x2="700" y2="77.5"/><line x1="80" y1="20" x2="700" y2="20"/>
+      </g>
+      <line x1="80" y1="20" x2="80" y2="250" stroke="var(--line-strong)"/>
+      <g fill="var(--muted)" font-size="12" text-anchor="end">
+        <text x="72" y="254">0</text><text x="72" y="196.5">250k</text><text x="72" y="139">500k</text><text x="72" y="81.5">750k</text><text x="72" y="24">1.0M</text>
+      </g>
+      <rect x="120" y="215.5" width="100" height="34.5" rx="4" fill="var(--tesla)" opacity=".5"/>
+      <rect x="270" y="146.5" width="100" height="103.5" rx="4" fill="var(--tesla)" opacity=".7"/>
+      <rect x="420" y="43" width="100" height="207" rx="4" fill="var(--tesla)"/>
+      <rect x="570" y="43" width="100" height="207" rx="4" fill="var(--tesla)"/>
+      <g fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="170" y="208">150k</text><text x="320" y="139">450k</text><text x="470" y="36">900k</text><text x="620" y="36">900k</text>
+      </g>
+      <g fill="var(--muted)" font-size="12.5" text-anchor="middle">
+        <text x="170" y="271">Q3 2025</text><text x="320" y="271">Q4 2025</text><text x="470" y="271">Q1 2026</text><text x="620" y="271">Q2 2026</text>
+      </g>
+      <line x1="420" y1="30" x2="670" y2="30" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="545" y="24" fill="var(--warn)" font-size="12" font-weight="700" text-anchor="middle">flat quarter‑on‑quarter</text>
+    </svg>
+    <figcaption>Cumulative total: <strong>2.4M paid miles</strong>. Within Q2 the trend is worse than the bar suggests — roughly 500k miles came in April alone, then ~200k/month in May and June, implying a run‑rate closer to 600k/quarter by the end of Q2.<sup class="cite"><a href="#r14">14</a></sup></figcaption>
+  </figure>
+
+  <figure class="chartbox">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--waymo)"></i> Waymo</span>
+      <span><i class="sw" style="background:var(--other)"></i> Baidu Apollo Go (driverless)</span>
+      <span><i class="sw" style="background:var(--tesla)"></i> Tesla robotaxi</span>
+    </div>
+    <svg viewBox="0 0 720 240" role="img" aria-label="Horizontal bar chart comparing cumulative autonomous miles: Waymo 220.6 million, Apollo Go 136.7 million, Tesla robotaxi 2.4 million, Zoox 2 million">
+      <line x1="150" y1="20" x2="150" y2="200" stroke="var(--line-strong)"/>
+      <g stroke="var(--grid)" stroke-width="1">
+        <line x1="266" y1="20" x2="266" y2="200"/><line x1="383" y1="20" x2="383" y2="200"/>
+        <line x1="500" y1="20" x2="500" y2="200"/><line x1="616" y1="20" x2="616" y2="200"/>
+      </g>
+      <rect x="150" y="30" width="515" height="26" rx="4" fill="var(--waymo)"/>
+      <rect x="150" y="72" width="319" height="26" rx="4" fill="var(--other)"/>
+      <rect x="150" y="114" width="6" height="26" rx="2" fill="var(--tesla)"/>
+      <rect x="150" y="156" width="5" height="26" rx="2" fill="var(--other)" opacity=".6"/>
+      <g fill="var(--text)" font-size="13" text-anchor="end">
+        <text x="142" y="48">Waymo</text><text x="142" y="90">Apollo Go</text><text x="142" y="132">Tesla robotaxi</text><text x="142" y="174">Zoox</text>
+      </g>
+      <g font-size="12.5" font-weight="700">
+        <text x="655" y="48" fill="#fff" text-anchor="end">220.6M</text>
+        <text x="459" y="90" fill="#fff" text-anchor="end">~136.7M</text>
+        <text x="166" y="132" fill="var(--tesla)">2.4M</text>
+        <text x="165" y="174" fill="var(--muted)">~2M</text>
+      </g>
+      <g fill="var(--muted)" font-size="11.5" text-anchor="middle">
+        <text x="150" y="218">0</text><text x="266" y="218">50M</text><text x="383" y="218">100M</text><text x="500" y="218">150M</text><text x="616" y="218">200M</text>
+        <text x="410" y="236">cumulative autonomous miles</text>
+      </g>
+    </svg>
+    <figcaption>Waymo through Mar 2026 (rider‑only)<sup class="cite"><a href="#r10">10</a></sup>; Apollo Go's 220M fully driverless <em>kilometres</em> as of May 2026 converted to ~136.7M miles<sup class="cite"><a href="#r21">21</a></sup>; Tesla cumulative paid robotaxi miles through Q2 2026<sup class="cite"><a href="#r14">14</a></sup>; Zoox as of Mar 2026<sup class="cite"><a href="#r16">16</a></sup>. At ~4M rider‑only miles per week, <strong>Waymo drives Tesla's entire cumulative robotaxi history in about four days</strong>.</figcaption>
+  </figure>
+
+  <h3>3.3 Safety: one company has evidence, the rest have anecdotes</h3>
+
+  <p class="scrollhint">← Scroll the table sideways to see all columns</p>
+  <div class="tablewrap">
+  <table class="big">
+    <thead><tr><th>Metric (per million miles)</th><th class="num">Waymo</th><th class="num">Human benchmark</th><th class="num">Reduction</th><th class="num">Crashes avoided</th></tr></thead>
+    <tbody>
+      <tr><td class="rowlabel">Serious injury or worse</td><td class="num">0.01</td><td class="num">0.23</td><td class="num"><span class="tag green">94% fewer</span></td><td class="num">47</td></tr>
+      <tr><td class="rowlabel">Any airbag deployment</td><td class="num">0.30</td><td class="num">1.68</td><td class="num"><span class="tag green">82% fewer</span></td><td class="num">305</td></tr>
+      <tr><td class="rowlabel">Any reported injury</td><td class="num">0.71</td><td class="num">3.91</td><td class="num"><span class="tag green">82% fewer</span></td><td class="num">707</td></tr>
+      <tr><td class="rowlabel">Pedestrian injury</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="tag green">93% fewer</span></td><td class="num">76</td></tr>
+      <tr><td class="rowlabel">Cyclist injury</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="tag green">84% fewer</span></td><td class="num">48</td></tr>
+      <tr><td class="rowlabel">Motorcyclist injury</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="tag green">84% fewer</span></td><td class="num">32</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--muted)">Waymo Safety Impact, 220.6M rider‑only miles through March 2026, per‑city: Phoenix 80.6M, SF Bay 67.1M, LA 51.8M, Austin 15.8M, Atlanta 5.4M. Benchmarks are geography‑ and mileage‑matched, adjusted with NHTSA's 32% injury‑crash under‑reporting correction, Poisson 95% CIs.<sup class="cite"><a href="#r10">10</a></sup> Waymo's June 2026 blog quotes the serious‑injury pair as 0.02 vs 0.22 for a slightly different cut of the same data; both are shown, and the Safety Impact page values are used in the table because they carry the explicit 220.6M‑mile denominator.<sup class="cite"><a href="#r26">26</a></sup></p>
+
+  <div class="okbox">
+    <span class="cotitle">Independent corroboration — IIHS, July 2026</span>
+    <p>The Insurance Institute for Highway Safety analysed ~50M Waymo driverless miles against ~222 billion human miles in the same places and periods (2021–2024). After discarding ~25% of reported crashes as redundant, disengaged, or off‑road, IIHS identified <strong>89 police‑reportable Waymo crashes out of 736 total reported incidents</strong> and found <strong>68% fewer police‑reportable crashes</strong>, 85% fewer single‑vehicle crashes and 81% fewer injury crashes per mile.<sup class="cite"><a href="#r12">12</a></sup></p>
+    <p><strong>City breakdown:</strong> Phoenix −76%, Los Angeles −71%, San Francisco −35%, <strong>Austin +4% (worse than humans)</strong> — though IIHS says the Austin sample is too small to be reliable. IIHS's own caveats matter: only Waymo volunteers mileage data, humans under‑report roughly half of crashes, and driverless vehicles report more minor incidents because their expensive sensors are damage‑prone. "Now we need to get the data collection system right." — Eric Teoh, IIHS.</p>
+  </div>
+
+  <h4>Tesla robotaxi: what the 17 unredacted narratives show</h4>
+  <p>Tesla eventually unredacted all 17 ADS crash narratives filed with NHTSA for July 2025 – March 2026, every one a 2026 Model Y in Austin with a safety monitor aboard.<sup class="cite"><a href="#r27">27</a></sup></p>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Severity</h4>
+      <ul style="margin-bottom:0">
+        <li>13 — property damage only</li>
+        <li>2 — no injuries reported</li>
+        <li>1 — minor injury, no hospitalisation</li>
+        <li>1 — minor injury requiring hospitalisation</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Cause pattern</h4>
+      <ul style="margin-bottom:0">
+        <li><strong>7 — rear‑ended while stationary.</strong> Tesla stopped at a light or in traffic, struck by an inattentive human driver. Not Tesla's fault.</li>
+        <li><strong>5 — spatial awareness failures.</strong> Metal chain during an unprotected left, a trailer hitch, an electrical pole while reversing, curb corners while parking, a dog.</li>
+        <li><strong>2 — teleoperator crashes.</strong> The safety monitor asked for remote help; the remote operator drove into a metal fence at 8 mph (Jul 2025) and a construction barricade at 9 mph (Jan 2026). A third, in Houston (May 2026), hit a tree stump.<sup class="cite"><a href="#r28">28</a></sup></li>
+        <li><strong>3 — other:</strong> reversing vehicle in a lot, bus sideswipe, tyre deflation into a curb.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="dangerbox">
+    <span class="cotitle">The teleoperation finding is the underrated one</span>
+    <p>Three of Tesla's disclosed robotaxi crashes were caused by a <em>human remote operator</em>, not by the autonomy stack — in each case after the onboard safety monitor escalated. The remote fallback layer, which is the safety justification for removing the in‑car monitor, has now failed at least three times in a fleet of ~20 vehicles.</p>
+  </div>
+
+  <h4>Why the Tesla-vs-human comparisons floating around should be read carefully</h4>
+  <p>Fortune ran the arithmetic in February 2026: ~800,000 robotaxi miles through mid‑January against 14 crashes = <strong>one crash per ~57,000 miles</strong>, versus Tesla's own claimed 1‑per‑229,000 for an average Tesla driver (4× worse) and NHTSA's ~1‑per‑500,000 national average (8× worse).<sup class="cite"><a href="#r29">29</a></sup> A later compilation put it at <strong>~9 crash reports per million paid robotaxi miles</strong> (22 reports / ~2.44M miles).<sup class="cite"><a href="#r9">9</a></sup></p>
+  <div class="warnbox">
+    <span class="cotitle">Two caveats that cut in opposite directions</span>
+    <p><strong>Against Tesla:</strong> the comparison denominators are not matched — ADS operators must report essentially any contact, while the human "crash" baselines come from police and insurance reporting that misses roughly half of real crashes. Waymo's own all‑reported rate is ~14.7 incidents per million miles on the IIHS dataset, i.e. numerically <em>higher</em> than Tesla's 9, which shows how meaningless the raw comparison is.</p>
+    <p><strong>For Tesla:</strong> 7 of the 17 crashes were being rear‑ended while stopped. On severity, Tesla's record is 2 minor injuries in ~800k–2.4M miles.</p>
+    <p><strong>The honest conclusion:</strong> <strong>Tesla's robotaxi fleet has not driven enough miles for any safety claim, positive or negative, to be statistically meaningful.</strong> Waymo needed 50M miles for IIHS and 220M for its own analysis. Tesla has 2.4M — roughly 1% of the evidence base, with two injury events as the entire severe‑outcome sample. Anyone asserting Tesla robotaxis are 4× worse, or safer than humans, is over‑reading noise.</p>
+  </div>
+
+  <h4>Waymo's own safety problems</h4>
+  <p>A fair scoreboard has to record these:<sup class="cite"><a href="#r18">18</a></sup><sup class="cite"><a href="#r19">19</a></sup></p>
+  <ul>
+    <li><strong>School buses.</strong> December 2025 voluntary software recall (~2,000 5th‑gen vehicles) after Waymos illegally passed stopped school buses in Austin at least 20 times. NHTSA opened a preliminary evaluation in October 2025. The fix did not hold: Austin ISD reported 19 incidents across the 2025‑26 school year, ~1.5 per week, including three after the update shipped.</li>
+    <li><strong>Child struck, Santa Monica.</strong> 23 January 2026 — a Jaguar I‑PACE struck a 9‑year‑old crossing mid‑block in a school zone. Minor injuries, no transport. NTSB investigation HWY26FH008 plus an NHTSA ODI probe into whether the system exercises appropriate caution near schools.</li>
+    <li><strong>Freeway pause.</strong> Waymo suspended all freeway rides in late May 2026 over safety issues and only restored them on 29 July 2026, starting with Phoenix.</li>
+    <li><strong>Prior recalls</strong> for collisions with a towed vehicle (Feb 2024), gates, chains, and telephone poles.</li>
+  </ul>
+  <p>The pattern differs from Tesla's in a way worth naming: Waymo's failures are <strong>disclosed, recalled, and investigated with mileage attached</strong>. That is what makes them countable — and it is exactly what the Tesla file lacks.</p>
+
+  <h3>3.4 Coverage growth</h3>
+  <div class="tablewrap">
+  <table class="big">
+    <thead><tr><th>City</th><th class="num">Waymo service area (Apr 2026, sq mi)</th></tr></thead>
+    <tbody>
+      <tr><td class="rowlabel">Phoenix</td><td class="num">~315</td></tr>
+      <tr><td class="rowlabel">San Francisco Bay Area</td><td class="num">~260</td></tr>
+      <tr><td class="rowlabel">Los Angeles</td><td class="num">~120</td></tr>
+      <tr><td class="rowlabel">Austin</td><td class="num">~90–130</td></tr>
+      <tr><td class="rowlabel">Atlanta</td><td class="num">~65</td></tr>
+      <tr><td class="rowlabel">Miami</td><td class="num">~60</td></tr>
+      <tr><td class="rowlabel">Orlando</td><td class="num">~60</td></tr>
+      <tr><td class="rowlabel">San Antonio</td><td class="num">~60</td></tr>
+      <tr><td class="rowlabel">Dallas</td><td class="num">~50</td></tr>
+      <tr><td class="rowlabel">Houston</td><td class="num">~25</td></tr>
+      <tr style="font-weight:700"><td class="rowlabel">Total (May 2026)</td><td class="num">1,400+ &nbsp;<span class="tag green">+27% in one wave</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Phoenix alone grew from ~100 to ~315 sq mi. Total coverage went from ~1,100 sq mi (April 2026) to 1,400+ (May 2026) — about 300 sq mi added in a single expansion, and now larger than Rhode Island (1,034 sq mi).<sup class="cite"><a href="#r13">13</a></sup></p>
+
+  <div class="note">
+    <span class="cotitle">Geofence size is a weak proxy for capability</span>
+    <p>Tesla has repeatedly expanded its Austin geofence to cover the entire metro while operating ~20 cars. As Electrek put it: "Expanding a geofence is essentially drawing a bigger box on a map. It costs nothing, requires no additional vehicles, and looks impressive in a tweet."<sup class="cite"><a href="#r11">11</a></sup> Waymo's square mileage is backed by ~500k rides/week actually served inside it; Tesla's is not yet backed by comparable throughput. Read coverage <em>together with</em> ride volume and vehicle count, never alone.</p>
+  </div>
+
+  <h3>3.5 Global context</h3>
+  <div class="tablewrap">
+  <table class="big">
+    <thead><tr><th>Operator</th><th class="num">Weekly driverless rides</th><th class="num">Cities</th><th class="num">Fleet</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="rowlabel">Waymo (US)</td><td class="num">~500,000</td><td class="num">11</td><td class="num">~3,000–3,500</td><td>$16B raised at $126B valuation (Feb 2026); London + Tokyo groundwork; 20M+ lifetime trips</td></tr>
+      <tr><td class="rowlabel">Baidu Apollo Go (CN)</td><td class="num">~350,000 peak (Mar 2026)<br><span style="font-size:12px;color:var(--muted)">3.2M driverless rides in Q1 2026, +120% YoY</span></td><td class="num">27</td><td class="num">n/d</td><td>22M+ cumulative rides (Apr 2026); 330M autonomous km, 220M fully driverless; Level 4 permit in Switzerland (as "AmiGo"), expanding to South Korea and Kazakhstan</td></tr>
+      <tr><td class="rowlabel">Pony.ai (CN)</td><td class="num">n/d</td><td class="num">n/d</td><td class="num">Target &gt;3,500 by end‑2026</td><td>Q1 2026 robotaxi revenue +395% YoY; Q4 2025 +159.5% to $6.7M</td></tr>
+      <tr><td class="rowlabel">WeRide (CN)</td><td class="num">n/d</td><td class="num">30+ globally</td><td class="num">~1,000 domestic (Apr 2026)</td><td>Fully driverless commercial ops in Abu Dhabi</td></tr>
+      <tr><td class="rowlabel">Tesla (US)</td><td class="num">Not disclosed</td><td class="num">7</td><td class="num">~21 driverless</td><td>2.4M cumulative paid miles</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="warnbox">
+    <span class="cotitle">A figure I did not use</span>
+    <p>One secondary source reported Apollo Go surpassing "100 million cumulative rides" in H1 2026. That is irreconcilable with Baidu's own dated disclosures — 20M by February 2026 and 22M by April 2026 — so it was excluded rather than averaged. It most likely refers to a different metric (e.g. total service interactions or cumulative orders including non‑driverless).</p>
+  </div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section>
+  <span class="sectnum">Part 4</span>
+  <h2>Interpretation: what this all adds up to</h2>
+
+  <h3>Tesla is running two very different programmes and the public conflates them</h3>
+  <p>The consumer <strong>FSD (Supervised)</strong> product is a Level 2 driver‑assistance system on ~3.2M vehicles with ~12.4B cumulative miles and a rising crash count that no one outside Tesla can convert into a rate. The <strong>robotaxi</strong> programme is a Level 4 pilot of ~21 driverless vehicles with 2.4M cumulative miles. Musk's framing treats the first as evidence for the second — the 12 billion miles as proof the robotaxi is nearly ready. But the tracker metric that actually bridges them (809–1,983 city miles per critical disengagement, against Waymo's ~30,000 driver‑out threshold) says the gap is one to two orders of magnitude, not a software release away.</p>
+
+  <h3>The regulatory risk is asymmetric and mostly downstream</h3>
+  <p>EA26002 will probably not end the FSD product. Its likely worst case is an OTA restriction in degraded visibility. But the record it builds — an internal document called "Radar Saves Us," a safety warning downgraded from red‑with‑chime to yellow, 15 marketing claims under examination, a seven‑month‑late fatality report, and Tesla's own admission that its fix addresses only 3 of 9 crashes — is durable and discoverable. After <em>Benavides</em> ($243M upheld, four further suits quietly settled), that record is worth more to plaintiffs' lawyers than to NHTSA.</p>
+
+  <h3>The deregulatory tailwind is real but doesn't help with the specific problem</h3>
+  <p>The 2025–26 DOT posture — the AV Framework, the expanded exemption programme, the July 2026 interim guidance, the A2SCEND standards consortium, Zoox's exemption for up to 2,500 vehicles/year — is unmistakably pro‑deployment.<sup class="cite"><a href="#r15">15</a></sup> Note who has benefited: Zoox got the first‑ever paid‑ride exemption for a vehicle with no steering wheel, and DOT publicly named it a frontrunner. Federal permissiveness rewards operators who bring an auditable safety case. Tesla's redaction posture is the opposite of that, and it is the thing that most constrains its own regulatory runway.</p>
+
+  <h3>The competitive picture in one line each</h3>
+  <ul>
+    <li><strong>Waymo</strong> — the only operator with a defensible safety case and commercial scale; compounding ~4×/year on rides, though visibly flattening in H1 2026; the binding constraint is vehicle supply and city‑by‑city launch overhead, not autonomy.</li>
+    <li><strong>Tesla</strong> — a real technical asset (fleet data, cost structure, $0.81/mile vs Waymo's $1.36–1.43) attached to a programme that has not yet demonstrated driver‑out capability at any scale, and a regulatory/legal posture that is actively costing it credibility.</li>
+    <li><strong>Zoox</strong> — the wildcard. Purpose‑built vehicle, Amazon balance sheet, first paid‑ride exemption in NHTSA history, ~1M cumulative riders, expanding zones 2–4× per wave.</li>
+    <li><strong>China</strong> — Apollo Go alone runs ~350k driverless rides/week across 27 cities and is now exporting into Switzerland, South Korea and Central Asia. On rides‑per‑week the Chinese leaders are already within striking distance of Waymo.</li>
+  </ul>
+
+  <h3>What to watch next</h3>
+  <ul>
+    <li><strong>12 August 2026</strong> — Tesla's EA26002 response deadline. Whether NHTSA exercises the $27,874/day penalty if it slips again.</li>
+    <li><strong>Through ~Sep 2027</strong> — the 18‑month window in which EA26002 must resolve into closure or a recall demand.</li>
+    <li><strong>Q4 2026</strong> — Musk's current date for consumer unsupervised FSD, gated on the v15 rewrite.</li>
+    <li><strong>End‑2026</strong> — whether Waymo reaches 1M rides/week (requires re‑acceleration) and whether Tesla's robotaxi mileage breaks out of its flat ~900k/quarter.</li>
+    <li><strong>Eleventh Circuit</strong> — the <em>Benavides</em> appeal. An affirmance makes punitive exposure on Autopilot/FSD a standing feature of Tesla's risk profile.</li>
+    <li><strong>Austin ISD / NHTSA PE on Waymo school buses</strong> — the first real test of whether an OTA "recall" is an adequate remedy for an AV behavioural defect. That precedent will apply to Tesla too.</li>
+  </ul>
+</section>
+
+<footer>
+  <h3>Sources</h3>
+  <ol>
+    <li id="r1">Electrek, "Tesla Autopilot and FSD crashes hit record 207 in a single month," 22 Jul 2026 — https://electrek.co/2026/07/22/tesla-adas-crashes-record-207-one-month/</li>
+    <li id="r2">Electrek, "Tesla is one step away from having to recall FSD in NHTSA visibility crash probe," 19 Mar 2026 — https://electrek.co/2026/03/19/nhtsa-upgrades-tesla-fsd-visibility-investigation-3-2-million-vehicles/</li>
+    <li id="r3">NHTSA ODI, Investigation EA26002 opening resume, opened 18 Mar 2026 — https://static.nhtsa.gov/odi/inv/2026/INOA-EA26002-10023.pdf</li>
+    <li id="r4">Electrek, "NHTSA targets Tesla's 'Radar Saves Us' document in FSD crash probe," 21 Jul 2026 — https://electrek.co/2026/07/21/nhtsa-tesla-radar-saves-us-document-fsd-probe/ ; NHTSA information request INIM‑EA26002‑14414, 2 Jul 2026</li>
+    <li id="r5">TechCrunch, "Tesla's Full Self-Driving software under investigation for traffic safety violations" (PE25012), 9 Oct 2025; Electrek, "Tesla is having a hard time turning over its FSD traffic violation data," 23 Feb 2026</li>
+    <li id="r6">CNBC, "Tesla faces federal probe after Model 3 slams into Texas home," 22 Jun 2026 (SGO fatality totals: 56 of 68)</li>
+    <li id="r7">NHTSA ODI, Audit Query AQ25002, opened 20 Aug 2025 (SGO 2021‑01 reporting compliance, ~2.6M vehicles)</li>
+    <li id="r8">NHTSA Part 573 Safety Recall Report 23V‑838 (Dec 2023) and Recall Query RQ24009 — https://static.nhtsa.gov/odi/rcl/2023/RCLRPT-23V838-8276.PDF</li>
+    <li id="r9">LookUpAPlate, "Tesla FSD statistics 2026: 27 verified numbers on miles, safety, & money," Aug 2026 — https://www.lookupaplate.com/blog/tesla-fsd-statistics/</li>
+    <li id="r10">Waymo Safety Impact (220.6M rider‑only miles through Mar 2026) — https://waymo.com/safety/impact/</li>
+    <li id="r11">Electrek, "Tesla expands 'Robotaxi' to entire Austin metro — but still has only ~20 vehicles," 3 Jun 2026 — https://electrek.co/2026/06/03/tesla-robotaxi-expands-entire-austin-metro-only-20-vehicles/</li>
+    <li id="r12">IIHS, "Waymo's driverless cars crash less often than people," Jul 2026 — https://www.iihs.org/news/detail/waymos-driverless-cars-crash-less-often-than-people ; Electrek coverage 25 Jul 2026</li>
+    <li id="r13">Electrek, "Waymo expands robotaxi coverage more than 20% — larger than Rhode Island," 13 May 2026 — https://electrek.co/2026/05/13/waymo-expands-coverage-1400-square-miles-11-cities/</li>
+    <li id="r14">Electrek, "Tesla says 'Robotaxi' is expanding — its own chart shows it's not," 22 Jul 2026 — https://electrek.co/2026/07/22/tesla-robotaxi-growth-flat-own-chart-q2-2026/</li>
+    <li id="r15">Federal Register, "AV Framework Updates and Request for Comments on Interim Guidance," 31 Jul 2026; NHTSA Automated Vehicle Exemption Program; CNBC, "Amazon's Zoox to begin charging for rides in Las Vegas after clearing NHTSA hurdle," 30 Jul 2026</li>
+    <li id="r16">The Chargeport, US Robotaxi Tracker, Aug 2026 — https://thechargeport.com/robotaxi-tracker</li>
+    <li id="r17">CNBC, "Tesla loses bid to toss $243 million verdict in fatal Autopilot crash suit," 20 Feb 2026; JD Journal, "Tesla Faces $243M Crash Appeal," 17 Jul 2026</li>
+    <li id="r18">KSAT/NHTSA, Waymo school bus recall (Dec 2025) and PE26001; School Transportation News, Austin ISD incident tally</li>
+    <li id="r19">CNBC, "NHTSA probes Waymo after its AV struck a child near elementary school," 29 Jan 2026; NTSB HWY26FH008; SF Standard, "Waymo suspends all freeway rides over safety issues," 21 May 2026</li>
+    <li id="r20">Phil Koopman, "New Tesla FSD safety data," Substack — https://philkoopman.substack.com/p/new-tesla-fsd-safety-data</li>
+    <li id="r21">CnEVPost, "Baidu's Apollo Go robotaxi hits 300,000 weekly rides as service expands to South Korea," 27 Feb 2026; Baidu Q1 2026 disclosures; Electrek, "Baidu Apollo Go wins Level 4 robotaxi approval in Switzerland," 16 Jun 2026</li>
+    <li id="r22">FSD Community Tracker — https://teslafsdtracker.com/ ; analyst commentary on v14.1/v14.2 readings and the Waymo 30,000‑mile driver‑out threshold</li>
+    <li id="r23">Electrek, "Elon Musk pushes unsupervised FSD for consumer Teslas — again," 22 Apr 2026</li>
+    <li id="r24">Electrek, "FSD false advertising case: Tesla must stop lying or it can't sell cars, judge rules," 17 Dec 2025; CNBC, "Tesla sues California DMV to reverse false advertising ruling on FSD," 23 Feb 2026</li>
+    <li id="r25">TechCrunch, "Waymo's skyrocketing ridership in one chart," 27 Mar 2026 — https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/ ; TechCrunch, "Waymo raises $16B round to scale robotaxi fleet," 2 Feb 2026</li>
+    <li id="r26">Waymo, "From the road" safety data update, 24 Jun 2026 — https://waymo.com/blog/shorts/safetydata-june26/</li>
+    <li id="r27">Electrek, "Tesla finally reveals what happened in 17 'Robotaxi' crashes," 15 May 2026 — https://electrek.co/2026/05/15/tesla-unredacts-robotaxi-crash-narratives-nhtsa/</li>
+    <li id="r28">Electrek, "Tesla remote operator crashed a 'Robotaxi' in Houston, NHTSA data shows," 20 Jul 2026</li>
+    <li id="r29">Fortune, "By Tesla's own math, it reveals that its robotaxis are 4x worse at driving than humans," 26 Feb 2026</li>
+  </ol>
+
+  <div class="disclaimer">
+    <strong>Method note.</strong> Every figure in this document is attached to a dated source. Where sources disagree — Tesla fatality counts (56 / 59 / 65), Waymo fleet size (2,500 / 3,000 / 3,067 / 3,500), Waymo weekly rides (400k / 500k), Waymo serious‑injury rate (0.01 vs 0.02 per million miles), Apollo Go cumulative rides (22M vs a claimed 100M) — both or all values are shown with the choice and reasoning stated, not silently averaged. Per‑mile safety comparisons between operators are <em>not</em> directly comparable: ADS operators report under a far lower crash threshold than the police/insurance datasets that generate human benchmarks, and Tesla's robotaxi mileage is roughly 1% of Waymo's, which is well below the volume needed for statistical significance. This document is an analytical synthesis of public reporting and regulatory filings as of 9 August 2026, not a substitute for the primary NHTSA docket.
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
