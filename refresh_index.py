@@ -103,7 +103,12 @@ def find_html_files(source_dir):
             if f.lower().endswith((".html", ".htm")):
                 full_path = os.path.join(root, f)
                 rel_path = os.path.relpath(full_path, source_dir)
-                results.append(rel_path)
+                # macOS(APFS)는 os.walk가 한글 파일명을 NFD(분해형)로 반환할 때가
+                # 있다. dst 경로/href/타이틀에 그대로 쓰면, git이 커밋 시
+                # core.precomposeunicode로 "파일명"만 NFC로 바꾸고 index.html
+                # 안의 href 텍스트는 NFD로 남아 링크가 깨진다. 여기서 한 번에
+                # NFC로 고정해 이후 모든 단계(classify/copy/href)가 일관되게 만든다.
+                results.append(nfc(rel_path))
     return sorted(results)
 
 
