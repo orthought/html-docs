@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2025 미국 주별 범죄율 지도 및 한국 비교 대시보드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .state-path {
+      transition: fill 0.25s ease, stroke-width 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .state-path:hover {
+      filter: brightness(0.92);
+      stroke: #0f172a;
+      stroke-width: 1.8px;
+    }
+    .state-path.selected {
+      stroke: #0f172a;
+      stroke-width: 2.4px;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.25));
+    }
+    .tile-cell {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.25s ease;
+      cursor: pointer;
+    }
+    .tile-cell:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+      z-index: 10;
+    }
+    .tile-cell.selected {
+      outline: 2.5px solid #0f172a;
+      outline-offset: 1px;
+      z-index: 15;
+    }
+    .map-tooltip {
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+    .table-row-selected {
+      background-color: #eff6ff !important;
+      outline: 1.5px solid #3b82f6;
+    }
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header & Global Metric Switcher -->
+    <header class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold mb-2">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>FBI UCR 2025 · 경찰청 2025 공식 통계</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            미국 주별 범죄율 지도 및 한국 비교
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            인구 10만 명당 발생건수 기준 · 지표 탭을 전환하면 지도, 막대 그래프, 리스트가 함께 업데이트됩니다.
+          </p>
+        </div>
+
+        <!-- Global Metric Tabs -->
+        <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1 self-start lg:self-center" role="tablist" aria-label="범죄 지표 선택">
+          <button type="button" data-metric="violent" class="metric-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm">
+            폭력범죄율
+          </button>
+          <button type="button" data-metric="property" class="metric-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            재산범죄율
+          </button>
+          <button type="button" data-metric="homicide" class="metric-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            살인율
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Dynamic KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5 pt-5 border-t border-slate-100">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/60">
+          <div class="text-xs font-medium text-slate-500" id="kpi-avg-label">미국 전체 평균 (폭력범죄)</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-avg-val">327.6</div>
+          <div class="text-xs text-emerald-600 font-medium mt-0.5" id="kpi-avg-sub">전년 대비 -9.7%</div>
+        </div>
+        <div class="bg-rose-50/70 rounded-xl p-3.5 border border-rose-200/60">
+          <div class="text-xs font-medium text-rose-700">최고 주 (50개 주 기준)</div>
+          <div class="text-2xl font-extrabold text-rose-900 mt-1" id="kpi-max-val">729.3</div>
+          <div class="text-xs text-rose-700 font-medium mt-0.5" id="kpi-max-sub">알래스카 (Alaska)</div>
+        </div>
+        <div class="bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-200/60">
+          <div class="text-xs font-medium text-emerald-700">최저 주 (50개 주 기준)</div>
+          <div class="text-2xl font-extrabold text-emerald-900 mt-1" id="kpi-min-val">93.2</div>
+          <div class="text-xs text-emerald-700 font-medium mt-0.5" id="kpi-min-sub">메인 (Maine)</div>
+        </div>
+        <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200/60">
+          <div class="text-xs font-medium text-amber-800">워싱턴 D.C. (연방구 별도)</div>
+          <div class="text-2xl font-extrabold text-amber-950 mt-1" id="kpi-dc-val">803.0</div>
+          <div class="text-xs text-amber-800 font-medium mt-0.5">단일 대도시 · 순위 별도 표기</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: Interactive Color-Coded U.S. Choropleth Map -->
+    <section id="map-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="map" class="w-5 h-5 text-blue-600"></i>
+            <span id="map-title">미국 주별 폭력범죄율 지도 (2025년)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5" id="map-subtitle">
+            색상이 진할수록 인구 10만 명당 발생건수가 높습니다. 주 위에 마우스를 올리거나 클릭해 상세 수치를 확인하세요.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <!-- Map Style Toggle (visible once vector map loads) -->
+          <div id="map-view-toggle" class="hidden inline-flex bg-slate-100 p-0.5 rounded-xl text-xs border border-slate-200/70">
+            <button type="button" data-map-view="geo" class="map-view-btn px-2.5 py-1.5 rounded-lg font-semibold bg-white text-slate-900 shadow-sm">실제 지도</button>
+            <button type="button" data-map-view="tile" class="map-view-btn px-2.5 py-1.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900">타일 지도</button>
+          </div>
+
+          <!-- Clickable D.C. Callout Chip -->
+          <button type="button" id="dc-callout-btn" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-left transition-colors">
+            <span class="w-3 h-3 rounded-full bg-red-800 shrink-0" id="dc-swatch"></span>
+            <div class="leading-tight">
+              <div class="text-xs font-bold text-amber-950">워싱턴 D.C. (연방구)</div>
+              <div class="text-xs text-amber-800" id="dc-callout-text">803.0건 / 10만 명</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 rounded-xl px-4 py-3 mb-4 border border-slate-200/70">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <span class="text-xs font-semibold text-slate-600 whitespace-nowrap" id="legend-min">93.2</span>
+          <div class="relative flex-1 h-3 rounded-full overflow-hidden border border-slate-300/70" id="legend-gradient"></div>
+          <span class="text-xs font-semibold text-slate-600 whitespace-nowrap" id="legend-max">729.3+</span>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 inline-block"></span>
+            <span>미국 평균: <strong id="legend-avg" class="text-slate-900">327.6</strong></span>
+          </span>
+          <span class="text-slate-400">|</span>
+          <span>단위: 인구 10만 명당 건수</span>
+        </div>
+      </div>
+
+      <!-- Map Container + Selected State Detail Panel -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div class="xl:col-span-9 relative bg-slate-50/60 rounded-xl border border-slate-200/70 p-3 sm:p-4 overflow-hidden">
+          <div id="map-loading" class="flex flex-col items-center justify-center py-20 text-slate-500 text-sm gap-2">
+            <div class="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            <span>미국 주별 지도 데이터를 불러오는 중...</span>
+          </div>
+          <!-- Vector Choropleth Container -->
+          <div id="us-map-container" class="w-full relative hidden"></div>
+          <!-- Geographic Tile Grid Map (Fallback / Toggle View) -->
+          <div id="us-tile-container" class="w-full hidden">
+            <div class="overflow-x-auto pb-1">
+              <div id="us-tile-grid" class="grid gap-1.5 min-w-[540px] mx-auto" style="grid-template-columns: repeat(12, minmax(0, 1fr));"></div>
+            </div>
+            <p class="text-[11px] text-slate-400 text-center mt-2.5">
+              미국 지리적 위치에 맞춰 50개 주와 워싱턴 D.C.를 배치한 타일 지도입니다.
+            </p>
+          </div>
+          <!-- Floating Tooltip -->
+          <div id="map-tooltip" class="map-tooltip opacity-0 fixed z-50 bg-slate-900/95 text-white rounded-xl px-3.5 py-2.5 text-xs shadow-xl border border-slate-700 max-w-xs"></div>
+        </div>
+
+        <!-- Selected State Inspector Card -->
+        <aside class="xl:col-span-3 bg-slate-50 rounded-xl border border-slate-200/80 p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">선택된 지역 상세</span>
+            <span id="detail-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">1위 / 50주</span>
+          </div>
+          <div>
+            <h3 id="detail-name-ko" class="text-xl font-extrabold text-slate-900">알래스카</h3>
+            <p id="detail-name-en" class="text-xs text-slate-500">Alaska (AK)</p>
+          </div>
+          <div class="space-y-2.5 pt-2 border-t border-slate-200/80">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-600">폭력범죄율</span>
+              <span id="detail-violent" class="font-bold text-slate-900">729.3건</span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-600">재산범죄율</span>
+              <span id="detail-property" class="font-bold text-slate-900">1,892.8건</span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-600">살인율</span>
+              <span id="detail-homicide" class="font-bold text-slate-900">6.1건</span>
+            </div>
+          </div>
+          <div class="pt-2.5 border-t border-slate-200/80 space-y-1.5">
+            <div class="text-xs font-medium text-slate-500">미국 평균 대비</div>
+            <div id="detail-vs-us" class="text-sm font-bold text-rose-600">미국 평균보다 +122.6% 높음</div>
+            <div id="detail-vs-kr" class="text-xs text-slate-600">살인율은 한국(0.47)의 약 13.0배</div>
+          </div>
+          <div id="detail-note" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-2.5"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Bar Graph & Full 50-State + DC List -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Bar Chart Panel -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i>
+              <span id="bar-title">주별 폭력범죄율 막대 그래프</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">미국 평균(남색 막대)과 각 주의 수치를 한눈에 비교합니다.</p>
+          </div>
+        </div>
+
+        <!-- Bar Chart Filter Buttons -->
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          <button type="button" data-bar-mode="top15" class="bar-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors">
+            상위 15개 주
+          </button>
+          <button type="button" data-bar-mode="bottom15" class="bar-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+            하위 15개 주
+          </button>
+          <button type="button" data-bar-mode="major" class="bar-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+            주요 관심 주 (11개)
+          </button>
+          <button type="button" data-bar-mode="extremes" class="bar-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+            상·하위 7개 주 비교
+          </button>
+        </div>
+
+        <div class="relative h-[440px] w-full flex-1">
+          <canvas id="state-bar-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Full State List Table Panel -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="list-ordered" class="w-5 h-5 text-blue-600"></i>
+              <span>미국 50개 주 + D.C. 전체 리스트</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">열 제목을 눌러 정렬하거나 행을 클릭해 지도에서 확인하세요.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="include-dc-toggle" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>워싱턴 D.C. 포함</span>
+          </label>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative mb-3">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="state-search-input"
+            placeholder="주 이름 검색 (예: 캘리포니아, 뉴욕, Texas, Maine...)"
+            class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all"
+          />
+        </div>
+
+        <!-- Scrollable Table -->
+        <div class="overflow-y-auto overflow-x-auto thin-scroll border border-slate-200/80 rounded-xl h-[400px]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="py-2.5 px-3 font-semibold w-12 text-center">순위</th>
+                <th class="py-2.5 px-3 font-semibold">
+                  <button type="button" data-sort="nameKo" class="sort-btn inline-flex items-center gap-1 hover:text-slate-900">
+                    <span>주 (State)</span>
+                    <span class="sort-indicator text-slate-400"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-3 font-semibold text-right">
+                  <button type="button" data-sort="violent" class="sort-btn inline-flex items-center gap-1 hover:text-slate-900">
+                    <span>폭력</span>
+                    <span class="sort-indicator text-blue-600">▼</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-3 font-semibold text-right">
+                  <button type="button" data-sort="property" class="sort-btn inline-flex items-center gap-1 hover:text-slate-900">
+                    <span>재산</span>
+                    <span class="sort-indicator text-slate-400"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-3 font-semibold text-right">
+                  <button type="button" data-sort="homicide" class="sort-btn inline-flex items-center gap-1 hover:text-slate-900">
+                    <span>살인</span>
+                    <span class="sort-indicator text-slate-400"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="state-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-400 mt-2.5">
+          <span id="table-count-label">총 51개 지역 표시 중</span>
+          <span>*플로리다·노스다코타: 2025년 일부 기관 보고 제한</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 (Bottom): South Korea Comparison -->
+    <section id="korea-comparison" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-1.5">
+            <span>한·미 공식 통계 대조</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            미국 vs 대한민국 범죄율 비교 (2025년)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            미국 FBI 2025년 전국 추정치와 한국 경찰청 2025년 주요 지표범죄(주민등록인구 51,117,378명 기준)를 동일 기준 죄목으로 비교했습니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Headline Ratio Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">살인율 (기수 기준, 10만 명당)</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">미국 약 8.7배</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-3">
+            <div>
+              <div class="text-xs text-slate-500">미국 평균</div>
+              <div class="text-2xl font-extrabold text-rose-600">4.1</div>
+            </div>
+            <div class="text-slate-300 font-light text-xl">vs</div>
+            <div>
+              <div class="text-xs text-slate-500">한국 (기수 240건)</div>
+              <div class="text-2xl font-extrabold text-blue-600">0.47</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">
+            미국 최저 주(하와이·뉴햄프셔 1.2)도 한국의 약 2.6배이며, 미국 살인의 72.3%에 총기가 사용되었습니다.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">강도율 (10만 명당)</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">미국 약 55배</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-3">
+            <div>
+              <div class="text-xs text-slate-500">미국 평균</div>
+              <div class="text-2xl font-extrabold text-rose-600">49.4</div>
+            </div>
+            <div class="text-slate-300 font-light text-xl">vs</div>
+            <div>
+              <div class="text-xs text-slate-500">한국 (477건)</div>
+              <div class="text-2xl font-extrabold text-blue-600">0.9</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">
+            물리적 위협을 동반한 강도 발생률은 한·미 간 가장 극명한 격차를 보입니다.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">절도성 재산범죄율 (10만 명당)</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">미국 약 4.6배</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-3">
+            <div>
+              <div class="text-xs text-slate-500">미국 재산범죄</div>
+              <div class="text-2xl font-extrabold text-rose-600">1,534.8</div>
+            </div>
+            <div class="text-slate-300 font-light text-xl">vs</div>
+            <div>
+              <div class="text-xs text-slate-500">한국 절도</div>
+              <div class="text-2xl font-extrabold text-blue-600">330.6</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">
+            미국 최저 주(아이다호 605.0)도 한국의 1.8배이나, 한국은 FBI 집계에 빠진 <strong>사기(828.2)</strong> 비중이 매우 큽니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2 Side-by-Side Comparison Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart A: Crime Rate Comparison (Tabbed) -->
+        <div class="rounded-xl border border-slate-200/80 p-4 bg-slate-50/40">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-900">한·미 발생률 비교 (인구 10만 명당)</h3>
+            <div class="inline-flex bg-slate-200/70 p-0.5 rounded-lg text-xs">
+              <button type="button" data-kr-tab="homicide" class="kr-tab-btn px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm">살인(기수)</button>
+              <button type="button" data-kr-tab="robbery" class="kr-tab-btn px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900">강도</button>
+              <button type="button" data-kr-tab="property" class="kr-tab-btn px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900">절도·재산</button>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="kr-rate-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart B: Clearance Rate Comparison -->
+        <div class="rounded-xl border border-slate-200/80 p-4 bg-slate-50/40">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">2025년 주요 범죄 검거율 비교 (%)</h3>
+            <span class="text-xs text-slate-500">한국 경찰청 vs 미국 FBI</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="kr-clearance-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Methodological Caveats -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-2">
+        <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+          <div class="text-xs font-bold text-slate-800 mb-1">1. 살인 '기수' vs '미수 포함'</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            미국 FBI·UNODC는 사망이 발생한 <strong>살인 기수</strong>만 집계합니다. 한국 경찰청 전체 살인범죄(670건, 1.3건)의 64.2%는 미수·예비·음모이므로 국제 비교는 기수(240건, 0.47건)를 사용해야 정확합니다.
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+          <div class="text-xs font-bold text-slate-800 mb-1">2. FBI 재산범죄는 '사기' 제외</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            FBI 재산범죄는 절도·침입절도·차량절도 3종만 포함합니다. 한국은 2025년 <strong>사기(423,346건, 828.2건)</strong>가 절도(330.6건)의 2.5배를 차지해 비대면 금융·거래 범죄 비중이 매우 높습니다.
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+          <div class="text-xs font-bold text-slate-800 mb-1">3. 폭행·성범죄 정의 및 검거율 차이</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            FBI 폭력범죄는 중상해·흉기 <strong>가중폭행(238.0)</strong>만 집계하지만 한국 폭력범죄(406.2)는 단순폭행을 포함합니다. 또한 한국 검거율은 과거 미제 사건 검거분을 당해연도 발생건수로 나눈 비율입니다.
+          </p>
+        </div>
+      </div>
+
+      <footer class="text-xs text-slate-400 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span>출처: FBI Uniform Crime Reporting (Crime Data Explorer 2025 SRS 추정치, 2026.08 발표) · 대한민국 경찰청 (2025년 범죄개요 및 주요 지표범죄 분석) · 지표누리</span>
+        <span>모든 범죄율 단위: 인구 10만 명당 건수</span>
+      </footer>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED 2025 OFFICIAL DATASET (All 50 States + D.C. + U.S. + Korea)
+    // =========================================================================
+    const US_AVERAGE = {
+      violent: 327.6,
+      violentYoY: '-9.7%',
+      property: 1534.8,
+      propertyYoY: '-12.8%',
+      homicide: 4.1,
+      homicideYoY: '-18.5%',
+      robbery: 49.4
+    };
+
+    const KOREA_2025 = {
+      homicideCompleted: 0.47,
+      homicideTotal: 1.3,
+      robbery: 0.9,
+      theft: 330.6,
+      fraud: 828.2,
+      assaultAll: 406.2,
+      rapeIndecent: 42.0
+    };
+
+    // Grid coordinates (row 1..8, col 1..12) for geographic tile-grid view
+    const STATE_DATA = [
+      { en: 'Alabama', ko: '앨라배마', abbr: 'AL', violent: 348.4, property: 1461.8, homicide: 8.6, row: 7, col: 8 },
+      { en: 'Alaska', ko: '알래스카', abbr: 'AK', violent: 729.3, property: 1892.8, homicide: 6.1, row: 1, col: 1 },
+      { en: 'Arizona', ko: '애리조나', abbr: 'AZ', violent: 378.0, property: 1513.5, homicide: 4.5, row: 6, col: 3 },
+      { en: 'Arkansas', ko: '아칸소', abbr: 'AR', violent: 531.8, property: 1644.9, homicide: 6.3, row: 6, col: 6 },
+      { en: 'California', ko: '캘리포니아', abbr: 'CA', violent: 432.7, property: 1792.3, homicide: 3.5, major: true, row: 5, col: 2 },
+      { en: 'Colorado', ko: '콜로라도', abbr: 'CO', violent: 421.7, property: 2143.6, homicide: 3.6, row: 5, col: 4 },
+      { en: 'Connecticut', ko: '코네티컷', abbr: 'CT', violent: 109.6, property: 1146.0, homicide: 1.9, row: 4, col: 11 },
+      { en: 'Delaware', ko: '델라웨어', abbr: 'DE', violent: 346.9, property: 1559.2, homicide: 4.1, row: 5, col: 11 },
+      { en: 'District of Columbia', ko: '워싱턴 D.C.', abbr: 'DC', violent: 803.0, property: 3132.3, homicide: 16.7, isDC: true, row: 6, col: 11, note: '주(State)가 아닌 단일 대도시 연방구로, 통근·관광 유동인구가 많아 10만 명당 수치가 높게 나타납니다.' },
+      { en: 'Florida', ko: '플로리다', abbr: 'FL', violent: 260.9, property: 1176.1, homicide: 3.2, major: true, row: 8, col: 10, note: '2025년 FBI 통계에서 일부 기관 보고 데이터가 제한적으로 반영되었습니다.' },
+      { en: 'Georgia', ko: '조지아', abbr: 'GA', violent: 296.9, property: 1409.3, homicide: 5.6, major: true, row: 7, col: 9 },
+      { en: 'Hawaii', ko: '하와이', abbr: 'HI', violent: 205.1, property: 1603.8, homicide: 1.2, major: true, row: 8, col: 1 },
+      { en: 'Idaho', ko: '아이다호', abbr: 'ID', violent: 217.3, property: 605.0, homicide: 2.1, row: 3, col: 3 },
+      { en: 'Illinois', ko: '일리노이', abbr: 'IL', violent: 251.0, property: 1507.5, homicide: 4.4, major: true, row: 4, col: 7 },
+      { en: 'Indiana', ko: '인디애나', abbr: 'IN', violent: 254.4, property: 1052.2, homicide: 3.8, row: 4, col: 8 },
+      { en: 'Iowa', ko: '아이오와', abbr: 'IA', violent: 233.9, property: 1171.7, homicide: 1.6, row: 4, col: 6 },
+      { en: 'Kansas', ko: '캔자스', abbr: 'KS', violent: 457.2, property: 1796.5, homicide: 4.8, row: 5, col: 5 },
+      { en: 'Kentucky', ko: '켄터키', abbr: 'KY', violent: 212.1, property: 1261.8, homicide: 2.8, row: 5, col: 8 },
+      { en: 'Louisiana', ko: '루이지애나', abbr: 'LA', violent: 515.1, property: 1966.4, homicide: 8.8, row: 7, col: 6 },
+      { en: 'Maine', ko: '메인', abbr: 'ME', violent: 93.2, property: 939.1, homicide: 1.4, row: 1, col: 12 },
+      { en: 'Maryland', ko: '메릴랜드', abbr: 'MD', violent: 358.0, property: 1819.7, homicide: 5.3, row: 5, col: 10 },
+      { en: 'Massachusetts', ko: '매사추세츠', abbr: 'MA', violent: 302.7, property: 1031.2, homicide: 1.4, major: true, row: 3, col: 11 },
+      { en: 'Michigan', ko: '미시간', abbr: 'MI', violent: 416.3, property: 1258.5, homicide: 4.4, row: 3, col: 8 },
+      { en: 'Minnesota', ko: '미네소타', abbr: 'MN', violent: 223.5, property: 1411.5, homicide: 2.2, row: 3, col: 6 },
+      { en: 'Mississippi', ko: '미시시피', abbr: 'MS', violent: 226.9, property: 1263.8, homicide: 7.1, row: 7, col: 7 },
+      { en: 'Missouri', ko: '미주리', abbr: 'MO', violent: 417.8, property: 1644.1, homicide: 7.1, row: 5, col: 6 },
+      { en: 'Montana', ko: '몬태나', abbr: 'MT', violent: 419.1, property: 1448.5, homicide: 2.6, row: 3, col: 4 },
+      { en: 'Nebraska', ko: '네브래스카', abbr: 'NE', violent: 218.4, property: 1378.6, homicide: 2.3, row: 4, col: 5 },
+      { en: 'Nevada', ko: '네바다', abbr: 'NV', violent: 379.2, property: 1996.0, homicide: 4.8, row: 4, col: 3 },
+      { en: 'New Hampshire', ko: '뉴햄프셔', abbr: 'NH', violent: 117.6, property: 818.1, homicide: 1.2, row: 2, col: 12 },
+      { en: 'New Jersey', ko: '뉴저지', abbr: 'NJ', violent: 193.8, property: 1249.6, homicide: 1.9, major: true, row: 4, col: 10 },
+      { en: 'New Mexico', ko: '뉴멕시코', abbr: 'NM', violent: 621.6, property: 2239.5, homicide: 8.6, row: 6, col: 4 },
+      { en: 'New York', ko: '뉴욕', abbr: 'NY', violent: 368.4, property: 1574.8, homicide: 2.4, major: true, row: 3, col: 10 },
+      { en: 'North Carolina', ko: '노스캐롤라이나', abbr: 'NC', violent: 330.3, property: 1779.9, homicide: 6.5, row: 6, col: 9 },
+      { en: 'North Dakota', ko: '노스다코타', abbr: 'ND', violent: 238.1, property: 1458.4, homicide: 1.5, row: 2, col: 5, note: '2025년 FBI 통계에서 일부 기관 보고 데이터가 제한적으로 반영되었습니다.' },
+      { en: 'Ohio', ko: '오하이오', abbr: 'OH', violent: 275.6, property: 1428.8, homicide: 4.5, row: 4, col: 9 },
+      { en: 'Oklahoma', ko: '오클라호마', abbr: 'OK', violent: 407.7, property: 1813.5, homicide: 5.0, row: 6, col: 5 },
+      { en: 'Oregon', ko: '오리건', abbr: 'OR', violent: 311.2, property: 2118.0, homicide: 2.9, row: 4, col: 2 },
+      { en: 'Pennsylvania', ko: '펜실베이니아', abbr: 'PA', violent: 226.8, property: 1323.8, homicide: 4.2, row: 3, col: 9 },
+      { en: 'Rhode Island', ko: '로드아일랜드', abbr: 'RI', violent: 144.1, property: 910.5, homicide: 1.7, row: 4, col: 12 },
+      { en: 'South Carolina', ko: '사우스캐롤라이나', abbr: 'SC', violent: 387.6, property: 1676.2, homicide: 6.4, row: 6, col: 10 },
+      { en: 'South Dakota', ko: '사우스다코타', abbr: 'SD', violent: 307.5, property: 1312.3, homicide: 3.0, row: 3, col: 5 },
+      { en: 'Tennessee', ko: '테네시', abbr: 'TN', violent: 492.3, property: 1636.6, homicide: 6.5, row: 6, col: 7 },
+      { en: 'Texas', ko: '텍사스', abbr: 'TX', violent: 344.9, property: 1786.0, homicide: 4.6, major: true, row: 7, col: 5 },
+      { en: 'Utah', ko: '유타', abbr: 'UT', violent: 235.7, property: 1415.5, homicide: 2.6, row: 5, col: 3 },
+      { en: 'Vermont', ko: '버몬트', abbr: 'VT', violent: 214.4, property: 1419.4, homicide: 1.6, row: 2, col: 11 },
+      { en: 'Virginia', ko: '버지니아', abbr: 'VA', violent: 205.9, property: 1353.5, homicide: 4.2, major: true, row: 6, col: 8 },
+      { en: 'Washington', ko: '워싱턴', abbr: 'WA', violent: 283.9, property: 1974.8, homicide: 2.9, major: true, row: 3, col: 2 },
+      { en: 'West Virginia', ko: '웨스트버지니아', abbr: 'WV', violent: 241.7, property: 1053.3, homicide: 3.8, row: 5, col: 9 },
+      { en: 'Wisconsin', ko: '위스콘신', abbr: 'WI', violent: 240.3, property: 1016.7, homicide: 3.9, row: 3, col: 7 },
+      { en: 'Wyoming', ko: '와이오밍', abbr: 'WY', violent: 179.9, property: 1038.0, homicide: 2.7, row: 4, col: 4 }
+    ];
+
+    const STATE_BY_EN = Object.fromEntries(STATE_DATA.map(d => [d.en, d]));
+    const STATES_ONLY = STATE_DATA.filter(d => !d.isDC);
+    const SMALL_LABEL_SKIP = new Set(['RI', 'DE', 'DC', 'CT', 'NJ', 'MD', 'MA', 'NH', 'VT', 'HI']);
+
+    const METRIC_META = {
+      violent: {
+        label: '폭력범죄율',
+        shortLabel: '폭력범죄',
+        avg: US_AVERAGE.violent,
+        yoy: US_AVERAGE.violentYoY,
+        interpolator: d3.interpolateYlOrRd,
+        gradientCss: 'linear-gradient(90deg, #ffffcc 0%, #feb24c 50%, #bd0026 100%)'
+      },
+      property: {
+        label: '재산범죄율',
+        shortLabel: '재산범죄',
+        avg: US_AVERAGE.property,
+        yoy: US_AVERAGE.propertyYoY,
+        interpolator: d3.interpolateYlGnBu,
+        gradientCss: 'linear-gradient(90deg, #ffffd9 0%, #41b6c4 50%, #081d58 100%)'
+      },
+      homicide: {
+        label: '살인율',
+        shortLabel: '살인',
+        avg: US_AVERAGE.homicide,
+        yoy: US_AVERAGE.homicideYoY,
+        interpolator: d3.interpolateYlOrRd,
+        gradientCss: 'linear-gradient(90deg, #ffffcc 0%, #fd8d3c 50%, #800026 100%)'
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      metric: 'violent',
+      selectedEn: 'Alaska',
+      mapView: 'geo',
+      geoLoaded: false,
+      barMode: 'top15',
+      searchQuery: '',
+      includeDC: true,
+      sortKey: 'violent',
+      sortDir: 'desc',
+      krTab: 'homicide'
+    };
+
+    let mapSvg = null;
+    let mapPaths = null;
+    let stateBarChart = null;
+    let krRateChart = null;
+    let krClearanceChart = null;
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function formatNum(n, decimals = 1) {
+      return Number(n).toLocaleString('ko-KR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function getStateRank50(en, metric) {
+      const target = STATE_BY_EN[en];
+      if (!target || target.isDC) return null;
+      const sorted = [...STATES_ONLY].sort((a, b) => b[metric] - a[metric]);
+      return sorted.findIndex(d => d.en === en) + 1;
+    }
+
+    function getColorScale(metric) {
+      const vals = STATES_ONLY.map(d => d[metric]);
+      const min = d3.min(vals);
+      const max = d3.max(vals);
+      return d3.scaleSequential(METRIC_META[metric].interpolator).domain([min, max]).clamp(true);
+    }
+
+    function getContrastTextColor(fillHexOrRgb) {
+      const c = d3.color(fillHexOrRgb);
+      if (!c) return '#0f172a';
+      const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+      return lum < 145 ? '#ffffff' : '#0f172a';
+    }
+
+    function showTooltip(event, d) {
+      const tooltip = document.getElementById('map-tooltip');
+      const rank = getStateRank50(d.en, state.metric);
+      const meta = METRIC_META[state.metric];
+      tooltip.innerHTML = `
+        <div class="font-bold text-sm text-white">${d.ko} <span class="text-slate-400 font-normal text-xs">(${d.abbr})</span></div>
+        <div class="text-amber-300 font-semibold mt-1">${meta.label}: ${formatNum(d[state.metric])}건 ${d.isDC ? '(연방구)' : `(${rank}위)`}</div>
+        <div class="mt-1.5 pt-1.5 border-t border-slate-700 grid grid-cols-3 gap-2 text-[11px] text-slate-300">
+          <div>폭력 <strong class="text-white">${formatNum(d.violent)}</strong></div>
+          <div>재산 <strong class="text-white">${formatNum(d.property)}</strong></div>
+          <div>살인 <strong class="text-white">${formatNum(d.homicide)}</strong></div>
+        </div>
+      `;
+      tooltip.style.opacity = '1';
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      const tooltip = document.getElementById('map-tooltip');
+      const x = Math.min(event.clientX + 14, window.innerWidth - 240);
+      const y = Math.min(event.clientY + 14, window.innerHeight - 130);
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('map-tooltip').style.opacity = '0';
+    }
+
+    // =========================================================================
+    // 4. UPDATE KPIs & SELECTED DETAIL CARD
+    // =========================================================================
+    function updateHeaderKPIs() {
+      const meta = METRIC_META[state.metric];
+      const sorted = [...STATES_ONLY].sort((a, b) => b[state.metric] - a[state.metric]);
+      const maxSt = sorted[0];
+      const minSt = sorted[sorted.length - 1];
+      const dc = STATE_BY_EN['District of Columbia'];
+      const scale = getColorScale(state.metric);
+
+      document.getElementById('kpi-avg-label').textContent = `미국 전체 평균 (${meta.shortLabel})`;
+      document.getElementById('kpi-avg-val').textContent = formatNum(meta.avg);
+      document.getElementById('kpi-avg-sub').textContent = `전년 대비 ${meta.yoy}`;
+
+      document.getElementById('kpi-max-val').textContent = formatNum(maxSt[state.metric]);
+      document.getElementById('kpi-max-sub').textContent = `${maxSt.ko} (${maxSt.en})`;
+
+      document.getElementById('kpi-min-val').textContent = formatNum(minSt[state.metric]);
+      document.getElementById('kpi-min-sub').textContent = `${minSt.ko} (${minSt.en})`;
+
+      document.getElementById('kpi-dc-val').textContent = formatNum(dc[state.metric]);
+      document.getElementById('dc-callout-text').textContent = `${formatNum(dc[state.metric])}건 / 10만 명`;
+      document.getElementById('dc-swatch').style.backgroundColor = scale(dc[state.metric]);
+
+      document.getElementById('map-title').textContent = `미국 주별 ${meta.label} 지도 (2025년)`;
+      document.getElementById('bar-title').textContent = `주별 ${meta.label} 막대 그래프`;
+
+      document.getElementById('legend-min').textContent = formatNum(minSt[state.metric]);
+      document.getElementById('legend-max').textContent = `${formatNum(maxSt[state.metric])}+`;
+      document.getElementById('legend-avg').textContent = formatNum(meta.avg);
+      document.getElementById('legend-gradient').style.background = meta.gradientCss;
+    }
+
+    function updateDetailCard() {
+      const d = STATE_BY_EN[state.selectedEn] || STATE_BY_EN['Alaska'];
+      const meta = METRIC_META[state.metric];
+      const rank = getStateRank50(d.en, state.metric);
+
+      const badge = document.getElementById('detail-badge');
+      if (d.isDC) {
+        badge.textContent = '연방구 (별도)';
+        badge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = `${rank}위 / 50주`;
+        badge.className = rank <= 10
+          ? 'px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800'
+          : rank >= 41
+            ? 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800'
+            : 'px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700';
+      }
+
+      document.getElementById('detail-name-ko').textContent = d.ko;
+      document.getElementById('detail-name-en').textContent = `${d.en} (${d.abbr})`;
+      document.getElementById('detail-violent').textContent = `${formatNum(d.violent)}건`;
+      document.getElementById('detail-property').textContent = `${formatNum(d.property)}건`;
+      document.getElementById('detail-homicide').textContent = `${formatNum(d.homicide)}건`;
+
+      const pctDiff = ((d[state.metric] - meta.avg) / meta.avg) * 100;
+      const vsUsEl = document.getElementById('detail-vs-us');
+      if (pctDiff >= 0) {
+        vsUsEl.textContent = `미국 평균보다 +${formatNum(pctDiff)}% 높음`;
+        vsUsEl.className = 'text-sm font-bold text-rose-600';
+      } else {
+        vsUsEl.textContent = `미국 평균보다 ${formatNum(pctDiff)}% 낮음`;
+        vsUsEl.className = 'text-sm font-bold text-emerald-600';
+      }
+
+      const homicideRatio = d.homicide / KOREA_2025.homicideCompleted;
+      const propRatio = d.property / KOREA_2025.theft;
+      document.getElementById('detail-vs-kr').textContent =
+        state.metric === 'property'
+          ? `재산범죄율은 한국 절도(330.6)의 약 ${formatNum(propRatio)}배`
+          : `살인율은 한국 기수(0.47)의 약 ${formatNum(homicideRatio)}배`;
+
+      const noteEl = document.getElementById('detail-note');
+      if (d.note) {
+        noteEl.textContent = d.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. D3 US CHOROPLETH MAP + GEOGRAPHIC TILE-GRID FALLBACK
+    // =========================================================================
+    function renderTileGridMap() {
+      const grid = document.getElementById('us-tile-grid');
+      const scale = getColorScale(state.metric);
+
+      grid.innerHTML = '';
+      STATE_DATA.forEach(d => {
+        const bg = scale(d[state.metric]);
+        const fg = getContrastTextColor(bg);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tile-cell rounded-lg p-1.5 flex flex-col items-center justify-center text-center border border-white/60 shadow-sm ${d.en === state.selectedEn ? 'selected' : ''}`;
+        btn.style.gridRow = String(d.row);
+        btn.style.gridColumn = String(d.col);
+        btn.style.backgroundColor = bg;
+        btn.style.color = fg;
+        btn.style.minHeight = '50px';
+        btn.innerHTML = `
+          <span class="text-xs font-extrabold leading-none">${d.abbr}</span>
+          <span class="text-[10px] font-semibold mt-1 opacity-90 leading-none">${state.metric === 'property' ? Math.round(d[state.metric]).toLocaleString('ko-KR') : formatNum(d[state.metric])}</span>
+        `;
+        btn.addEventListener('mouseenter', (e) => showTooltip(e, d));
+        btn.addEventListener('mousemove', moveTooltip);
+        btn.addEventListener('mouseleave', hideTooltip);
+        btn.addEventListener('click', () => selectState(d.en));
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyMapViewVisibility() {
+      const geoEl = document.getElementById('us-map-container');
+      const tileEl = document.getElementById('us-tile-container');
+
+      if (state.geoLoaded && state.mapView === 'geo') {
+        geoEl.classList.remove('hidden');
+        tileEl.classList.add('hidden');
+      } else {
+        geoEl.classList.add('hidden');
+        tileEl.classList.remove('hidden');
+        renderTileGridMap();
+      }
+
+      document.querySelectorAll('.map-view-btn').forEach(btn => {
+        const active = btn.dataset.mapView === state.mapView;
+        btn.className = active
+          ? 'map-view-btn px-2.5 py-1.5 rounded-lg font-semibold bg-white text-slate-900 shadow-sm'
+          : 'map-view-btn px-2.5 py-1.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    async function fetchUsAtlas() {
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-albers-10m.json',
+        'https://unpkg.com/us-atlas@3.0.1/states-albers-10m.json'
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+        } catch (_) {
+          // try next CDN
+        }
+      }
+      return null;
+    }
+
+    async function initUSMap() {
+      const loadingEl = document.getElementById('map-loading');
+      const container = document.getElementById('us-map-container');
+
+      const us = await fetchUsAtlas();
+      loadingEl.classList.add('hidden');
+
+      if (!us || !window.topojson) {
+        state.geoLoaded = false;
+        state.mapView = 'tile';
+        applyMapViewVisibility();
+        return;
+      }
+
+      const statesGeo = topojson.feature(us, us.objects.states).features;
+      const path = d3.geoPath();
+
+      mapSvg = d3.select(container)
+        .append('svg')
+        .attr('viewBox', '0 0 975 610')
+        .attr('class', 'w-full h-auto block select-none');
+
+      const g = mapSvg.append('g');
+
+      mapPaths = g.selectAll('path')
+        .data(statesGeo)
+        .join('path')
+        .attr('d', path)
+        .attr('class', 'state-path')
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 1)
+        .on('mouseenter', function (event, feature) {
+          const d = STATE_BY_EN[feature.properties.name];
+          if (d) showTooltip(event, d);
+        })
+        .on('mousemove', moveTooltip)
+        .on('mouseleave', hideTooltip)
+        .on('click', function (event, feature) {
+          const d = STATE_BY_EN[feature.properties.name];
+          if (d) selectState(d.en);
+        });
+
+      g.selectAll('text')
+        .data(statesGeo)
+        .join('text')
+        .attr('transform', feature => {
+          const c = path.centroid(feature);
+          return Number.isFinite(c[0]) ? `translate(${c[0]},${c[1]})` : 'translate(-999,-999)';
+        })
+        .attr('text-anchor', 'middle')
+        .attr('dy', '0.35em')
+        .attr('class', 'pointer-events-none font-bold')
+        .style('font-size', '10px')
+        .text(feature => {
+          const d = STATE_BY_EN[feature.properties.name];
+          if (!d || SMALL_LABEL_SKIP.has(d.abbr)) return '';
+          return d.abbr;
+        });
+
+      state.geoLoaded = true;
+      state.mapView = 'geo';
+      document.getElementById('map-view-toggle').classList.remove('hidden');
+      updateMapColors();
+      applyMapViewVisibility();
+    }
+
+    function updateMapColors() {
+      const scale = getColorScale(state.metric);
+
+      if (mapPaths) {
+        mapPaths
+          .attr('fill', feature => {
+            const d = STATE_BY_EN[feature.properties.name];
+            return d ? scale(d[state.metric]) : '#e2e8f0';
+          })
+          .classed('selected', feature => feature.properties.name === state.selectedEn);
+
+        if (mapSvg) {
+          mapSvg.selectAll('text').attr('fill', feature => {
+            const d = STATE_BY_EN[feature.properties.name];
+            return d ? getContrastTextColor(scale(d[state.metric])) : '#334155';
+          });
+        }
+      }
+
+      if (!state.geoLoaded || state.mapView === 'tile') {
+        renderTileGridMap();
+      }
+    }
+
+    // =========================================================================
+    // 6. STATE BAR CHART (Chart.js)
+    // =========================================================================
+    function getBarChartItems() {
+      const m = state.metric;
+      const sorted = [...STATES_ONLY].sort((a, b) => b[m] - a[m]);
+      const avgEntry = { ko: '미국 전체 평균', en: 'United States', [m]: METRIC_META[m].avg, isAvg: true };
+      const dcEntry = STATE_BY_EN['District of Columbia'];
+
+      let list = [];
+      if (state.barMode === 'top15') {
+        list = [...sorted.slice(0, 15), avgEntry];
+      } else if (state.barMode === 'bottom15') {
+        list = [avgEntry, ...sorted.slice(-15)];
+      } else if (state.barMode === 'major') {
+        list = [...STATES_ONLY.filter(d => d.major), avgEntry];
+      } else {
+        list = [dcEntry, ...sorted.slice(0, 7), avgEntry, ...sorted.slice(-7)];
+      }
+      return list.sort((a, b) => b[m] - a[m]);
+    }
+
+    function renderStateBarChart() {
+      const ctx = document.getElementById('state-bar-chart').getContext('2d');
+      const items = getBarChartItems();
+      const m = state.metric;
+      const scale = getColorScale(m);
+
+      const labels = items.map(d => d.isDC ? '워싱턴 D.C.*' : d.ko);
+      const values = items.map(d => d[m]);
+      const bgColors = items.map(d => {
+        if (d.isAvg) return '#1e293b';
+        if (d.en === state.selectedEn) return '#2563eb';
+        return scale(d[m]);
+      });
+
+      if (stateBarChart) {
+        stateBarChart.data.labels = labels;
+        stateBarChart.data.datasets[0].data = values;
+        stateBarChart.data.datasets[0].backgroundColor = bgColors;
+        stateBarChart.data.datasets[0].label = METRIC_META[m].label;
+        stateBarChart.update();
+        return;
+      }
+
+      stateBarChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: METRIC_META[m].label,
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 5,
+            borderSkipped: false,
+            barThickness: 16
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const clicked = getBarChartItems()[elements[0].index];
+            if (clicked && !clicked.isAvg) {
+              selectState(clicked.en);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${formatNum(ctx.parsed.x)}건 (인구 10만 명당)`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { size: 11 },
+                callback: v => Number(v).toLocaleString('ko-KR')
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                font: { size: 11, weight: '600' },
+                color: '#334155'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. FULL 50-STATE + DC SORTABLE & SEARCHABLE TABLE
+    // =========================================================================
+    function renderStateTable() {
+      const tbody = document.getElementById('state-table-body');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let rows = STATE_DATA.filter(d => {
+        if (!state.includeDC && d.isDC) return false;
+        if (!q) return true;
+        return d.ko.toLowerCase().includes(q) ||
+               d.en.toLowerCase().includes(q) ||
+               d.abbr.toLowerCase().includes(q);
+      });
+
+      const key = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => {
+        if (key === 'nameKo') return a.ko.localeCompare(b.ko, 'ko') * dir;
+        return (a[key] - b[key]) * dir;
+      });
+
+      const maxActive = d3.max(STATE_DATA, d => d[state.metric]);
+      const scale = getColorScale(state.metric);
+
+      tbody.innerHTML = rows.map(d => {
+        const rank = getStateRank50(d.en, state.metric);
+        const isSelected = d.en === state.selectedEn;
+        const pct = Math.min(100, (d[state.metric] / maxActive) * 100);
+        const barCol = scale(d[state.metric]);
+
+        const cellHtml = (colKey) => {
+          const isActiveCol = colKey === state.metric;
+          return `
+            <td class="py-2.5 px-3 text-right ${isActiveCol ? 'font-bold text-slate-900 bg-slate-50/70' : 'text-slate-600'}">
+              <div>${formatNum(d[colKey])}</div>
+              ${isActiveCol ? `<div class="w-full h-1.5 bg-slate-200/70 rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full" style="width:${pct.toFixed(1)}%;background:${barCol}"></div></div>` : ''}
+            </td>
+          `;
+        };
+
+        return `
+          <tr data-state-en="${d.en}" class="state-row cursor-pointer hover:bg-slate-50 transition-colors ${isSelected ? 'table-row-selected' : ''}">
+            <td class="py-2.5 px-3 text-center text-xs font-semibold ${d.isDC ? 'text-amber-700' : 'text-slate-500'}">
+              ${d.isDC ? '연방구' : rank}
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-slate-900">${d.ko}${d.note && !d.isDC ? '*' : ''}</div>
+              <div class="text-[11px] text-slate-400">${d.en} (${d.abbr})</div>
+            </td>
+            ${cellHtml('violent')}
+            ${cellHtml('property')}
+            ${cellHtml('homicide')}
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('table-count-label').textContent = `총 ${rows.length}개 지역 표시 중`;
+
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        const ind = btn.querySelector('.sort-indicator');
+        if (btn.dataset.sort === state.sortKey) {
+          ind.textContent = state.sortDir === 'desc' ? '▼' : '▲';
+          ind.className = 'sort-indicator text-blue-600';
+        } else {
+          ind.textContent = '';
+          ind.className = 'sort-indicator text-slate-400';
+        }
+      });
+
+      tbody.querySelectorAll('.state-row').forEach(row => {
+        row.addEventListener('click', () => {
+          selectState(row.dataset.stateEn);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. SOUTH KOREA COMPARISON CHARTS (Chart.js)
+    // =========================================================================
+    const KR_RATE_DATASETS = {
+      homicide: {
+        labels: ['워싱턴 D.C.*', '루이지애나(최고)', '미국 평균', '하와이·뉴햄프셔(최저)', '대한민국 (기수)'],
+        values: [16.7, 8.8, 4.1, 1.2, 0.47],
+        colors: ['#991b1b', '#e11d48', '#f97316', '#94a3b8', '#2563eb']
+      },
+      robbery: {
+        labels: ['미국 평균 (FBI 2025)', '대한민국 (경찰청 2025)'],
+        values: [49.4, 0.9],
+        colors: ['#e11d48', '#2563eb']
+      },
+      property: {
+        labels: ['뉴멕시코(최고)', '미국 평균', '아이다호(최저)', '대한민국 (절도)'],
+        values: [2239.5, 1534.8, 605.0, 330.6],
+        colors: ['#1e40af', '#0284c7', '#94a3b8', '#2563eb']
+      }
+    };
+
+    function renderKoreaRateChart() {
+      const ctx = document.getElementById('kr-rate-chart').getContext('2d');
+      const cfg = KR_RATE_DATASETS[state.krTab];
+
+      if (krRateChart) {
+        krRateChart.data.labels = cfg.labels;
+        krRateChart.data.datasets[0].data = cfg.values;
+        krRateChart.data.datasets[0].backgroundColor = cfg.colors;
+        krRateChart.update();
+        return;
+      }
+
+      krRateChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: cfg.labels,
+          datasets: [{
+            label: '인구 10만 명당 건수',
+            data: cfg.values,
+            backgroundColor: cfg.colors,
+            borderRadius: 6,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${formatNum(ctx.parsed.y, ctx.parsed.y < 1 ? 2 : 1)}건 / 10만 명`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#e2e8f0' },
+              ticks: { font: { size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: '600' }, color: '#334155' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderKoreaClearanceChart() {
+      const ctx = document.getElementById('kr-clearance-chart').getContext('2d');
+      krClearanceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['강도', '강간/강제추행*', '폭력/가중폭행*', '절도/재산범죄*'],
+          datasets: [
+            {
+              label: '대한민국 (경찰청 2025)',
+              data: [94.8, 95.6, 90.7, 72.1],
+              backgroundColor: '#2563eb',
+              borderRadius: 5
+            },
+            {
+              label: '미국 (FBI 2025)',
+              data: [35.8, 28.4, 52.4, 17.4],
+              backgroundColor: '#e11d48',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y}%`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: '#e2e8f0' },
+              ticks: {
+                font: { size: 11 },
+                callback: v => `${v}%`
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: '600' }, color: '#334155' }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. STATE SYNC & EVENT LISTENERS
+    // =========================================================================
+    function selectState(enName) {
+      state.selectedEn = enName;
+      updateDetailCard();
+      updateMapColors();
+      renderStateBarChart();
+      renderStateTable();
+    }
+
+    function setMetric(metric) {
+      state.metric = metric;
+      state.sortKey = metric;
+      state.sortDir = 'desc';
+
+      document.querySelectorAll('.metric-tab').forEach(btn => {
+        const active = btn.dataset.metric === metric;
+        btn.className = active
+          ? 'metric-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm'
+          : 'metric-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      updateHeaderKPIs();
+      updateDetailCard();
+      updateMapColors();
+      renderStateBarChart();
+      renderStateTable();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      document.querySelectorAll('.metric-tab').forEach(btn => {
+        btn.addEventListener('click', () => setMetric(btn.dataset.metric));
+      });
+
+      document.querySelectorAll('.map-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mapView = btn.dataset.mapView;
+          applyMapViewVisibility();
+        });
+      });
+
+      document.getElementById('dc-callout-btn').addEventListener('click', () => {
+        selectState('District of Columbia');
+      });
+
+      document.querySelectorAll('.bar-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.barMode = btn.dataset.barMode;
+          document.querySelectorAll('.bar-mode-btn').forEach(b => {
+            const active = b.dataset.barMode === state.barMode;
+            b.className = active
+              ? 'bar-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition-colors'
+              : 'bar-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+          });
+          renderStateBarChart();
+        });
+      });
+
+      document.getElementById('state-search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderStateTable();
+      });
+
+      document.getElementById('include-dc-toggle').addEventListener('change', (e) => {
+        state.includeDC = e.target.checked;
+        renderStateTable();
+      });
+
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = key === 'nameKo' ? 'asc' : 'desc';
+          }
+          renderStateTable();
+        });
+      });
+
+      document.querySelectorAll('.kr-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.krTab = btn.dataset.krTab;
+          document.querySelectorAll('.kr-tab-btn').forEach(b => {
+            const active = b.dataset.krTab === state.krTab;
+            b.className = active
+              ? 'kr-tab-btn px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm'
+              : 'kr-tab-btn px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900';
+          });
+          renderKoreaRateChart();
+        });
+      });
+
+      updateHeaderKPIs();
+      updateDetailCard();
+      renderStateBarChart();
+      renderStateTable();
+      renderKoreaRateChart();
+      renderKoreaClearanceChart();
+      initUSMap();
+    });
+  </script>
+</body>
+</html>
